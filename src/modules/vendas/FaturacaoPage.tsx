@@ -1,0 +1,58 @@
+import { useState } from 'react'
+import { Plus } from '@phosphor-icons/react'
+import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
+import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
+import Button from '../../components/ui/Button'
+import RowActions from '../../components/ui/RowActions'
+import { useEntityCrud } from '../../hooks/useEntityCrud'
+import { vendasService, type Fatura, type FaturaInput } from './vendasService'
+import FaturaFormModal from './FaturaFormModal'
+import { formatCurrency, formatDate } from '../../utils/formatters'
+
+const STATUS_VARIANT: Record<Fatura['estado'], BadgeVariant> = { paid: 'active', pending: 'pending', overdue: 'danger' }
+const STATUS_LABEL: Record<Fatura['estado'], string> = { paid: 'Paga', pending: 'Pendente', overdue: 'Em atraso' }
+
+/** Faturação gerada a partir dos pedidos de venda, com emissão manual. */
+export default function FaturacaoPage() {
+  const { items, create, update, remove } = useEntityCrud<Fatura, FaturaInput>(vendasService.faturas)
+  const [modalOpen, setModalOpen] = useState(false)
+  const [editing, setEditing] = useState<Fatura | null>(null)
+
+  const openCreate = () => {
+    setEditing(null)
+    setModalOpen(true)
+  }
+  const openEdit = (fatura: Fatura) => {
+    setEditing(fatura)
+    setModalOpen(true)
+  }
+  const handleSubmit = (input: FaturaInput) => (editing ? update(editing.id, input) : create(input))
+  const handleDelete = (fatura: Fatura) => {
+    if (window.confirm(`Remover a fatura "${fatura.numero}"?`)) remove(fatura.id)
+  }
+
+  const columns: DataTableColumn<Fatura>[] = [
+    { key: 'numero', label: 'Fatura' },
+    { key: 'cliente', label: 'Cliente' },
+    { key: 'valor', label: 'Valor', render: (row) => formatCurrency(row.valor), align: 'right' },
+    { key: 'data', label: 'Emissão', render: (row) => formatDate(row.data) },
+    { key: 'estado', label: 'Estado', render: (row) => <StatusBadge variant={STATUS_VARIANT[row.estado]}>{STATUS_LABEL[row.estado]}</StatusBadge> },
+  ]
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <Button icon={Plus} onClick={openCreate}>
+          Emitir fatura
+        </Button>
+      </div>
+      <DataTable
+        columns={columns}
+        rows={items}
+        emptyMessage="Sem faturas emitidas."
+        renderActions={(row) => <RowActions onEdit={() => openEdit(row)} onDelete={() => handleDelete(row)} />}
+      />
+      <FaturaFormModal open={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleSubmit} initialValue={editing} />
+    </div>
+  )
+}
