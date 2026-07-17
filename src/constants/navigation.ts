@@ -4,6 +4,8 @@
  * sub-secções (submódulos), conforme o relatório de arquitetura técnica.
  */
 
+import { getTerminologia } from '../data/dataLoader'
+
 export interface NavTab {
   label: string
   path: string
@@ -95,6 +97,48 @@ export const NAV_MODULES: NavModule[] = [
     ],
   },
 ]
+
+const TAB_LABEL_MAP: Record<string, string> = {
+  'clientes': 'clientes',
+  'leads': 'leads',
+  'interacoes': 'interacoes',
+  'colaboradores': 'colaboradores',
+  'presencas': 'presencas',
+  'candidaturas': 'candidaturas',
+  'produtos': 'produtos',
+  'propostas': 'propostas',
+  'faturas': 'faturas',
+  'indicadores': 'indicadores',
+  'relatorios': 'relatorios',
+  'utilizadores': 'utilizadores',
+  'permissoes': 'permissoes',
+}
+
+const MODULE_LABEL_MAP: Record<string, string> = {
+  'crm': 'modulo_crm',
+  'rh': 'modulo_rh',
+  'financeiro': 'modulo_financeiro',
+  'vendas': 'modulo_vendas',
+  'bi': 'modulo_bi',
+}
+
+/**
+ * Retorna NAV_MODULES com labels substituídos pela terminologia da empresa activa.
+ */
+export function getNavModulesWithTerms(): NavModule[] {
+  return NAV_MODULES.map((module) => {
+    const termKey = MODULE_LABEL_MAP[module.id]
+    const label = termKey ? getTerminologia(termKey) : module.label
+    const tabs = module.tabs?.map((tab) => {
+      const tabTermKey = TAB_LABEL_MAP[tab.path]
+      return {
+        ...tab,
+        label: tabTermKey ? getTerminologia(tabTermKey) : tab.label,
+      }
+    })
+    return { ...module, label, tabs }
+  })
+}
 
 /** Perfis funcionais definidos no MVP do KIAR ERP. */
 export const ROLES = {

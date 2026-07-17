@@ -6,6 +6,7 @@ import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
 import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
+import { useTerminologia } from '../../hooks/useTerminologia'
 import { crmService, type Cliente, type ClienteInput, type Sentiment } from './crmService'
 import ClienteFormModal from './ClienteFormModal'
 
@@ -19,6 +20,7 @@ const SENTIMENT_COLOR: Record<Sentiment, string> = { positive: 'text-royal', neu
  * sentimento (IA) e gestão completa (criar, editar, remover).
  */
 export default function ClientesListPage() {
+  const { t } = useTerminologia()
   const { items, create, update, remove } = useEntityCrud<Cliente, ClienteInput>(crmService.clientes)
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
@@ -43,13 +45,13 @@ export default function ClientesListPage() {
   const handleSubmit = (input: ClienteInput) => (editing ? update(editing.id, input) : create(input))
 
   const handleDelete = (cliente: Cliente) => {
-    if (window.confirm(`Remover o cliente "${cliente.name}"?`)) {
+    if (window.confirm(`Remover o ${t('clientes').toLowerCase()} "${cliente.name}"?`)) {
       remove(cliente.id)
     }
   }
 
   const columns: DataTableColumn<Cliente>[] = [
-    { key: 'name', label: 'Cliente' },
+    { key: 'name', label: t('clientes') },
     { key: 'nif', label: 'NIF' },
     { key: 'segment', label: 'Segmento' },
     { key: 'owner', label: 'Gestor de conta' },
@@ -71,11 +73,11 @@ export default function ClientesListPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-blue">{filtered.length} clientes encontrados</p>
+        <p className="text-sm text-slate-blue">{filtered.length} {t('clientes').toLowerCase()} encontrados</p>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-          <SearchInput value={search} onChange={setSearch} placeholder="Pesquisar por nome ou NIF..." />
+          <SearchInput value={search} onChange={setSearch} placeholder={`Pesquisar por nome ou NIF...`} />
           <Button icon={Plus} onClick={openCreate}>
-            Novo cliente
+            Novo {t('clientes').toLowerCase().replace(/s$/, '')}
           </Button>
         </div>
       </div>
@@ -83,7 +85,7 @@ export default function ClientesListPage() {
       <DataTable
         columns={columns}
         rows={filtered}
-        emptyMessage="Nenhum cliente corresponde à pesquisa."
+        emptyMessage={`Nenhum ${t('clientes').toLowerCase().replace(/s$/, '')} corresponde à pesquisa.`}
         renderActions={(row) => <RowActions onEdit={() => openEdit(row)} onDelete={() => handleDelete(row)} />}
       />
 

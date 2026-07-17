@@ -1,4 +1,5 @@
 import { createCrudService } from '../../lib/createCrudService'
+import { getDadosEmpresa } from '../../data/dataLoader'
 
 export type RelatorioFormato = 'PDF' | 'Excel' | 'CSV'
 export type RelatorioAgendamento = 'Diário' | 'Semanal' | 'Mensal'
@@ -29,28 +30,75 @@ export interface Indicador {
 }
 export type IndicadorInput = Omit<Indicador, 'id'>
 
-const widgetsSeed: Widget[] = [
-  { id: 'w-01', title: 'Receita acumulada (YTD)', value: '112.6M Kz', trend: 9.8 },
-  { id: 'w-02', title: 'Novos clientes (mês)', value: '24', trend: 14.2 },
-  { id: 'w-03', title: 'Ticket médio', value: '312K Kz', trend: -2.4 },
-  { id: 'w-04', title: 'Colaboradores ativos', value: '58', trend: 0 },
-]
+interface WidgetDashboardJson {
+  id: string
+  dashboard_id: string
+  indicador_id: string
+  tipo_grafico: string
+  ordem: number
+}
 
-const relatoriosSeed: Relatorio[] = [
-  { id: 'rel-001', nome: 'Desempenho Comercial Mensal', modulo: 'CRM / Vendas', formato: 'PDF', agendamento: 'Mensal', ultimaGeracao: '2026-07-01' },
-  { id: 'rel-002', nome: 'Fluxo de Caixa Semanal', modulo: 'Financeiro', formato: 'Excel', agendamento: 'Semanal', ultimaGeracao: '2026-07-13' },
-  { id: 'rel-003', nome: 'Assiduidade e Presenças', modulo: 'Recursos Humanos', formato: 'CSV', agendamento: 'Semanal', ultimaGeracao: '2026-07-14' },
-  { id: 'rel-004', nome: 'Pipeline de Vendas', modulo: 'Vendas', formato: 'PDF', agendamento: 'Diário', ultimaGeracao: '2026-07-15' },
-]
+interface IndicadorJson {
+  id: string
+  empresa_id: string
+  nome: string
+  descricao: string
+  formula: string
+  unidade: string
+  ativo: boolean
+}
 
-const indicadoresSeed: Indicador[] = [
-  { id: 'ind-01', label: 'Taxa de conversão de leads', value: 28, goal: 35, unit: '%' },
-  { id: 'ind-02', label: 'Satisfação do cliente (CSAT)', value: 4.4, goal: 4.6, unit: '/5' },
-  { id: 'ind-03', label: 'Ciclo médio de venda', value: 21, goal: 18, unit: ' dias' },
-  { id: 'ind-04', label: 'Assiduidade RH', value: 96, goal: 97, unit: '%' },
-  { id: 'ind-05', label: 'Margem operacional', value: 22, goal: 25, unit: '%' },
-  { id: 'ind-06', label: 'Cumprimento orçamental', value: 91, goal: 95, unit: '%' },
-]
+interface ValorIndicadorJson {
+  id: string
+  indicador_id: string
+  data_referencia: string
+  valor: number
+}
+
+interface MetaIndicadorJson {
+  id: string
+  indicador_id: string
+  periodo_inicio: string
+  periodo_fim: string
+  valor_meta: number
+}
+
+function mapWidget(w: WidgetDashboardJson, indicadores: IndicadorJson[], valores: ValorIndicadorJson[]): Widget {
+  const ind = indicadores.find(i => i.id === w.indicador_id)
+  const val = valores.find(v => v.indicador_id === w.indicador_id)
+  return {
+    id: w.id,
+    title: ind?.nome ?? 'Sem nome',
+    value: val ? `${val.valor}${ind?.unidade ?? ''}` : '0',
+    trend: 0,
+  }
+}
+
+function mapIndicador(i: IndicadorJson, valores: ValorIndicadorJson[], metas: MetaIndicadorJson[]): Indicador {
+  const val = valores.find(v => v.indicador_id === i.id)
+  const meta = metas.find(m => m.indicador_id === i.id)
+  return {
+    id: i.id,
+    label: i.nome,
+    value: val?.valor ?? 0,
+    goal: meta?.valor_meta ?? 0,
+    unit: i.unidade,
+  }
+}
+
+function loadWidgets(): Widget[] {
+  const widgets = getDadosEmpresa<WidgetDashboardJson>('bi', 'widget_dashboard')
+  const indicadores = getDadosEmpresa<IndicadorJson>('bi', 'indicador')
+  const valores = getDadosEmpresa<ValorIndicadorJson>('bi', 'valor_indicador')
+  return widgets.map(w => mapWidget(w, indicadores, valores))
+}
+
+function loadIndicadores(): Indicador[] {
+  const indicadores = getDadosEmpresa<IndicadorJson>('bi', 'indicador')
+  const valores = getDadosEmpresa<ValorIndicadorJson>('bi', 'valor_indicador')
+  const metas = getDadosEmpresa<MetaIndicadorJson>('bi', 'meta_indicador')
+  return indicadores.map(i => mapIndicador(i, valores, metas))
+}
 
 function delay<T>(data: T, ms = 280): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
@@ -58,7 +106,12 @@ function delay<T>(data: T, ms = 280): Promise<T> {
 
 /** Serviço do módulo Business Intelligence. */
 export const biService = {
-  getWidgets: () => delay(widgetsSeed),
-  relatorios: createCrudService<Relatorio, RelatorioInput>(relatoriosSeed, (input, id) => ({ id, ...input })),
-  indicadores: createCrudService<Indicador, IndicadorInput>(indicadoresSeed, (input, id) => ({ id, ...input })),
+  getWidgets: () => delay(loadWidgets()),
+  relatorios: createCrudService<Relatorio, RelatorioInput>([], (input, id) => ({ id, ...input })),
+  indicadores: createCrudService<Indicador, IndicadorInput>(loadIndicadores(), (input, id) => ({ id, ...input })),
+
+  reload() {
+    this.relatorios.reload([])
+    this.indicadores.reload(loadIndicadores())
+  },
 }

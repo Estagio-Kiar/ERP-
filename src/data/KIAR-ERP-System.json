@@ -1,0 +1,2421 @@
+[
+  {
+    "sistema": {
+      "nome": "KIAR ERP",
+      "versao": "1.0.0-MVP",
+      "descricao": "Sistema ERP completo para gestão empresarial — módulos configuráveis",
+      "empresa": {
+        "nome": "KIAR, Lda.",
+        "nif": "5401987632",
+        "setor": "Tecnologia e Serviços",
+        "morada": "Rua Rainha Ginga, Luanda, Angola",
+        "telefone": "+244 937 306 305",
+        "email": "comercial@kiar.ao",
+        "site": "www.kiar.ao"
+      },
+      "seguranca": {
+        "duploFator": true,
+        "expiracaoSessao": "30 minutos",
+        "politicaPassword": "Mínimo 8 caracteres, maiúsculas, números e símbolos"
+      },
+      "terminologia": {
+        "clientes": "Clientes",
+        "leads": "Leads",
+        "interacoes": "Interações",
+        "colaboradores": "Colaboradores",
+        "departamentos": "Departamentos",
+        "cargos": "Cargos",
+        "presencas": "Presenças",
+        "candidaturas": "Candidaturas",
+        "produtos": "Produtos",
+        "propostas": "Propostas",
+        "faturas": "Faturas",
+        "lancamentos": "Lançamentos",
+        "orcamentos": "Orçamentos",
+        "indicadores": "Indicadores",
+        "relatorios": "Relatórios",
+        "utilizadores": "Utilizadores",
+        "permissoes": "Permissões",
+        "modulo_crm": "CRM",
+        "modulo_rh": "Recursos Humanos",
+        "modulo_financeiro": "Financeiro",
+        "modulo_vendas": "Vendas",
+        "modulo_bi": "Business Intelligence",
+        "subtitulo_crm": "Clientes, leads e interações comerciais.",
+        "subtitulo_rh": "Colaboradores, estrutura organizacional e assiduidade.",
+        "subtitulo_financeiro": "Contas, orçamentos e fluxo de caixa.",
+        "subtitulo_vendas": "Produtos, propostas comerciais e faturação.",
+        "subtitulo_bi": "Dashboards, relatórios e indicadores de desempenho.",
+        "dashboard_clientes_recentes": "Clientes recentes",
+        "dashboard_modulo_crm": "Módulo CRM",
+        "dashboard_indicadores": "Indicadores de Business Intelligence",
+        "dashboard_metas": "Metas do trimestre"
+      }
+    },
+    "configuracao_modulos": {
+      "descricao": "Activar/desactivar módulos do sistema. Apenas módulos activos são apresentados na interface.",
+      "modulos": {
+        "core": {
+          "nome": "Core / Administração",
+          "codigo": "CORE",
+          "ativo": true,
+          "obrigatorio": true,
+          "descricao": "Gestão de empresa, módulos, utilizadores e permissões"
+        },
+        "crm": {
+          "nome": "CRM",
+          "codigo": "CRM",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Gestão de clientes, leads, oportunidades, pipeline e interações"
+        },
+        "rh": {
+          "nome": "Recursos Humanos",
+          "codigo": "RH",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Colaboradores, departamentos, cargos, presenças, ausências e avaliações"
+        },
+        "financeiro": {
+          "nome": "Financeiro",
+          "codigo": "FIN",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Contas, lançamentos, categorias, centros de custo e períodos fiscais"
+        },
+        "vendas": {
+          "nome": "Vendas",
+          "codigo": "VEN",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Produtos, propostas, pedidos de venda, itens e facturas"
+        },
+        "bi": {
+          "nome": "Business Intelligence",
+          "codigo": "BI",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Dashboards, widgets, indicadores, valores e metas"
+        }
+      }
+    },
+    "modulos": {
+      "core": {
+        "tabelas": {
+          "empresa": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da empresa" },
+              "nuit": { "tipo": "VARCHAR", "descricao": "Número de identificação fiscal" },
+              "endereco": { "tipo": "VARCHAR", "descricao": "Endereço" },
+              "telefone": { "tipo": "VARCHAR", "descricao": "Telefone" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email" },
+              "logo": { "tipo": "VARCHAR/TEXT", "descricao": "URL ou path do logo" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              {
+                "id": "emp-001",
+                "nome": "KIAR, Lda.",
+                "nuit": "5401987632",
+                "endereco": "Rua Rainha Ginga, Luanda, Angola",
+                "telefone": "+244 937 306 305",
+                "email": "comercial@kiar.ao",
+                "logo": null,
+                "data_criacao": "2026-01-15T00:00:00Z",
+                "status": "activo"
+              }
+            ]
+          },
+          "modulo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "codigo": { "tipo": "VARCHAR", "descricao": "Código único (ex: CRM, RH)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do módulo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "icone": { "tipo": "VARCHAR", "descricao": "Ícone do módulo" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Ordem de exibição" }
+            },
+            "dados": [
+              { "id": "mod-001", "codigo": "CORE", "nome": "Core / Administração", "descricao": "Gestão de empresa e sistema", "icone": "Gear", "ordem": 1 },
+              { "id": "mod-002", "codigo": "CRM", "nome": "CRM", "descricao": "Gestão de clientes e leads", "icone": "Handshake", "ordem": 2 },
+              { "id": "mod-003", "codigo": "RH", "nome": "Recursos Humanos", "descricao": "Gestão de pessoal", "icone": "UsersThree", "ordem": 3 },
+              { "id": "mod-004", "codigo": "FIN", "nome": "Financeiro", "descricao": "Gestão financeira", "icone": "Money", "ordem": 4 },
+              { "id": "mod-005", "codigo": "VEN", "nome": "Vendas", "descricao": "Gestão comercial", "icone": "ShoppingCart", "ordem": 5 },
+              { "id": "mod-006", "codigo": "BI", "nome": "Business Intelligence", "descricao": "Análise e relatórios", "icone": "ChartLineUp", "ordem": 6 }
+            ]
+          },
+          "empresa_modulo": {
+            "tipo": "associativa",
+            "colunas": {
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "pk": true, "descricao": "Liga à empresa" },
+              "modulo_id": { "tipo": "UUID", "fk": "modulo.id", "pk": true, "descricao": "Liga ao módulo" },
+              "data_ativacao": { "tipo": "DATE", "descricao": "Data de activação" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "empresa_id": "emp-001", "modulo_id": "mod-001", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-001", "modulo_id": "mod-002", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-001", "modulo_id": "mod-003", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-001", "modulo_id": "mod-004", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-001", "modulo_id": "mod-005", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-001", "modulo_id": "mod-006", "data_ativacao": "2026-01-15", "ativo": true }
+            ]
+          },
+          "utilizador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade (dados pessoais)" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "perfil_id": { "tipo": "UUID", "fk": "perfil.id", "descricao": "Liga ao perfil" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email de login" },
+              "password_hash": { "tipo": "VARCHAR", "descricao": "Hash da password" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" }
+            },
+            "dados": [
+              { "id": "usr-001", "entidade_id": "ent-001", "empresa_id": "emp-001", "perfil_id": "perf-001", "email": "goven.leya@kiar.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-002", "entidade_id": "ent-002", "empresa_id": "emp-001", "perfil_id": "perf-002", "email": "beatriz.sango@kiar.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-02-01T00:00:00Z" },
+              { "id": "usr-003", "entidade_id": "ent-003", "empresa_id": "emp-001", "perfil_id": "perf-003", "email": "iuri.manuel@kiar.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-02-01T00:00:00Z" },
+              { "id": "usr-004", "entidade_id": "ent-004", "empresa_id": "emp-001", "perfil_id": "perf-005", "email": "catia.neto@kiar.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-03-01T00:00:00Z" },
+              { "id": "usr-005", "entidade_id": "ent-005", "empresa_id": "emp-001", "perfil_id": "perf-005", "email": "ricardo.paulo@kiar.ao", "password_hash": "$2b$10$hash...", "ativo": false, "data_criacao": "2026-03-15T00:00:00Z" }
+            ]
+          },
+          "perfil": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do perfil (ex: Administrador, Gestor)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "perf-001", "nome": "Administrador", "descricao": "Acesso total ao sistema" },
+              { "id": "perf-002", "nome": "Gestor", "descricao": "Gestão de módulos atribuídos" },
+              { "id": "perf-003", "nome": "Gestor Financeiro", "descricao": "Acesso ao módulo financeiro e BI" },
+              { "id": "perf-004", "nome": "Gestor de CRM / Vendas", "descricao": "Acesso a CRM, Vendas e BI" },
+              { "id": "perf-005", "nome": "Colaborador", "descricao": "Acesso limitado" }
+            ]
+          },
+          "permissao": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da permissão" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "modulo": { "tipo": "VARCHAR", "descricao": "Módulo a que se refere" },
+              "acao": { "tipo": "VARCHAR", "descricao": "Acção (criar, ler, editar, eliminar)" }
+            },
+            "dados": [
+              { "id": "perm-001", "nome": "CRM_Criar", "descricao": "Criar registos no CRM", "modulo": "CRM", "acao": "criar" },
+              { "id": "perm-002", "nome": "CRM_Ler", "descricao": "Ler registos no CRM", "modulo": "CRM", "acao": "ler" },
+              { "id": "perm-003", "nome": "CRM_Editar", "descricao": "Editar registos no CRM", "modulo": "CRM", "acao": "editar" },
+              { "id": "perm-004", "nome": "CRM_Eliminar", "descricao": "Eliminar registos no CRM", "modulo": "CRM", "acao": "eliminar" },
+              { "id": "perm-005", "nome": "RH_Criar", "descricao": "Criar registos no RH", "modulo": "RH", "acao": "criar" },
+              { "id": "perm-006", "nome": "RH_Ler", "descricao": "Ler registos no RH", "modulo": "RH", "acao": "ler" },
+              { "id": "perm-007", "nome": "RH_Editar", "descricao": "Editar registos no RH", "modulo": "RH", "acao": "editar" },
+              { "id": "perm-008", "nome": "RH_Eliminar", "descricao": "Eliminar registos no RH", "modulo": "RH", "acao": "eliminar" },
+              { "id": "perm-009", "nome": "FIN_Criar", "descricao": "Criar registos no Financeiro", "modulo": "Financeiro", "acao": "criar" },
+              { "id": "perm-010", "nome": "FIN_Ler", "descricao": "Ler registos no Financeiro", "modulo": "Financeiro", "acao": "ler" },
+              { "id": "perm-011", "nome": "FIN_Editar", "descricao": "Editar registos no Financeiro", "modulo": "Financeiro", "acao": "editar" },
+              { "id": "perm-012", "nome": "FIN_Eliminar", "descricao": "Eliminar registos no Financeiro", "modulo": "Financeiro", "acao": "eliminar" },
+              { "id": "perm-013", "nome": "VEN_Criar", "descricao": "Criar registos em Vendas", "modulo": "Vendas", "acao": "criar" },
+              { "id": "perm-014", "nome": "VEN_Ler", "descricao": "Ler registos em Vendas", "modulo": "Vendas", "acao": "ler" },
+              { "id": "perm-015", "nome": "VEN_Editar", "descricao": "Editar registos em Vendas", "modulo": "Vendas", "acao": "editar" },
+              { "id": "perm-016", "nome": "VEN_Eliminar", "descricao": "Eliminar registos em Vendas", "modulo": "Vendas", "acao": "eliminar" },
+              { "id": "perm-017", "nome": "BI_Ler", "descricao": "Ler relatórios e indicadores", "modulo": "BI", "acao": "ler" },
+              { "id": "perm-018", "nome": "BI_Criar", "descricao": "Criar relatórios e indicadores", "modulo": "BI", "acao": "criar" }
+            ]
+          },
+          "perfil_permissao": {
+            "tipo": "associativa",
+            "colunas": {
+              "perfil_id": { "tipo": "UUID", "fk": "perfil.id", "pk": true, "descricao": "Liga ao perfil" },
+              "permissao_id": { "tipo": "UUID", "fk": "permissao.id", "pk": true, "descricao": "Liga à permissão" }
+            },
+            "dados": [
+              { "perfil_id": "perf-001", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-004" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-007" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-008" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-012" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-015" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-016" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-018" }
+            ]
+          }
+        }
+      },
+      "crm": {
+        "tabelas": {
+          "entidade": {
+            "descricao": "Tabela central — representa qualquer pessoa ou organização. Liga-se a 15+ tabelas.",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (pessoa, empresa)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome completo ou razão social" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email principal" },
+              "telefone": { "tipo": "VARCHAR", "descricao": "Telefone" },
+              "nif": { "tipo": "VARCHAR", "descricao": "Número de identificação fiscal" },
+              "endereco": { "tipo": "VARCHAR", "descricao": "Endereço" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ent-001", "tipo": "pessoa", "nome": "Goven Leya", "email": "goven.leya@kiar.ao", "telefone": "+244 923 456 789", "nif": "5401987632", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-002", "tipo": "pessoa", "nome": "Beatriz Sango", "email": "beatriz.sango@kiar.ao", "telefone": "+244 912 345 678", "nif": "5401987633", "endereco": "Luanda", "data_criacao": "2026-02-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-003", "tipo": "pessoa", "nome": "Iuri Manuel", "email": "iuri.manuel@kiar.ao", "telefone": "+244 934 567 890", "nif": "5401987634", "endereco": "Luanda", "data_criacao": "2026-02-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-004", "tipo": "pessoa", "nome": "Cátia Neto", "email": "catia.neto@kiar.ao", "telefone": "+244 945 678 901", "nif": "5401987635", "endereco": "Luanda", "data_criacao": "2026-03-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-005", "tipo": "pessoa", "nome": "Ricardo Paulo", "email": "ricardo.paulo@kiar.ao", "telefone": "+244 956 789 012", "nif": "5401987636", "endereco": "Luanda", "data_criacao": "2026-03-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-010", "tipo": "empresa", "nome": "Angotêxtil, Lda.", "email": "geral@angotextil.co.ao", "telefone": "+244 222 334 455", "nif": "5417896231", "endereco": "Viana, Luanda", "data_criacao": "2026-01-20T00:00:00Z", "status": "activo" },
+              { "id": "ent-011", "tipo": "empresa", "nome": "Grupo Kianda", "email": "info@grupokianda.co.ao", "telefone": "+244 222 556 789", "nif": "5411002378", "endereco": "Miramar, Luanda", "data_criacao": "2026-02-10T00:00:00Z", "status": "activo" },
+              { "id": "ent-012", "tipo": "empresa", "nome": "Nzinga Serviços", "email": "contacto@nzinga.co.ao", "telefone": "+244 222 112 233", "nif": "5409981245", "endereco": "Talatona, Luanda", "data_criacao": "2026-02-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-013", "tipo": "empresa", "nome": "Muxima Logística", "email": "ops@muxima.co.ao", "telefone": "+244 222 445 566", "nif": "5433221190", "endereco": "Kilamba, Luanda", "data_criacao": "2026-03-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-014", "tipo": "empresa", "nome": "Kalunga Tech", "email": "suporte@kalungatech.co.ao", "telefone": "+244 222 778 899", "nif": "5422341987", "endereco": "Ingombota, Luanda", "data_criacao": "2026-03-10T00:00:00Z", "status": "activo" },
+              { "id": "ent-015", "tipo": "empresa", "nome": "Farmácia Kimbo", "email": "geral@farmaciakimbo.co.ao", "telefone": "+244 222 001 122", "nif": "5401238877", "endereco": "Kimbo, Luanda", "data_criacao": "2026-04-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-016", "tipo": "empresa", "nome": "Construtora Talatona", "email": "obras@construtoratalatona.co.ao", "telefone": "+244 222 334 400", "nif": "5419887744", "endereco": "Talatona, Luanda", "data_criacao": "2026-04-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-017", "tipo": "empresa", "nome": "Refinaria Cabinda SA", "email": "comercial@refcabinda.co.ao", "telefone": "+244 231 223 344", "nif": "5418877665", "endereco": "Cabinda", "data_criacao": "2026-05-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-018", "tipo": "empresa", "nome": "Águas do Kwanza", "email": "info@aguaskwanza.co.ao", "telefone": "+244 222 667 788", "nif": "5417766554", "endereco": "Cacuaco, Luanda", "data_criacao": "2026-05-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-019", "tipo": "empresa", "nome": "Padaria Bela Vista", "email": "padaria@belavista.co.ao", "telefone": "+244 222 990 011", "nif": "5416655443", "endereco": "Bela Vista, Luanda", "data_criacao": "2026-06-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-020", "tipo": "empresa", "nome": "Hotel Baía Azul", "email": "reservas@baiazul.co.ao", "telefone": "+244 222 223 300", "nif": "5415544332", "endereco": "Marginal, Luanda", "data_criacao": "2026-06-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-021", "tipo": "empresa", "nome": "Transportes Cassoma", "email": "fleet@cassoma.co.ao", "telefone": "+244 222 556 600", "nif": "5414433221", "endereco": "Viana, Luanda", "data_criacao": "2026-07-01T00:00:00Z", "status": "activo" }
+            ]
+          },
+          "cliente": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à tabela entidade" },
+              "data_registro": { "tipo": "DATE", "descricao": "Data de registo" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cli-001", "entidade_id": "ent-010", "data_registro": "2026-01-20", "status": "activo" },
+              { "id": "cli-002", "entidade_id": "ent-011", "data_registro": "2026-02-10", "status": "activo" },
+              { "id": "cli-003", "entidade_id": "ent-012", "data_registro": "2026-02-15", "status": "activo" },
+              { "id": "cli-004", "entidade_id": "ent-013", "data_registro": "2026-03-01", "status": "activo" },
+              { "id": "cli-005", "entidade_id": "ent-014", "data_registro": "2026-03-10", "status": "activo" },
+              { "id": "cli-006", "entidade_id": "ent-015", "data_registro": "2026-04-01", "status": "activo" },
+              { "id": "cli-007", "entidade_id": "ent-016", "data_registro": "2026-04-15", "status": "activo" }
+            ]
+          },
+          "lead": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à tabela entidade" },
+              "pipeline_id": { "tipo": "UUID", "fk": "pipeline_crm.id", "descricao": "Liga ao pipeline" },
+              "origem": { "tipo": "VARCHAR", "descricao": "De onde veio o lead" },
+              "status": { "tipo": "ENUM", "valores": ["novo", "qualificado", "convertido", "perdido"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "lead-001", "entidade_id": "ent-017", "pipeline_id": "pipe-001", "origem": "Website", "status": "qualificado" },
+              { "id": "lead-002", "entidade_id": "ent-018", "pipeline_id": "pipe-001", "origem": "Indicação", "status": "novo" },
+              { "id": "lead-003", "entidade_id": "ent-019", "pipeline_id": "pipe-001", "origem": "Feira Comercial", "status": "novo" },
+              { "id": "lead-004", "entidade_id": "ent-020", "pipeline_id": "pipe-001", "origem": "LinkedIn", "status": "qualificado" },
+              { "id": "lead-005", "entidade_id": "ent-021", "pipeline_id": "pipe-001", "origem": "Website", "status": "novo" }
+            ]
+          },
+          "qualificacao_lead": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "lead_id": { "tipo": "UUID", "fk": "lead.id", "descricao": "Liga ao lead" },
+              "score": { "tipo": "INTEGER", "descricao": "Pontuação de qualificação" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "aprovado", "rejeitado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ql-001", "lead_id": "lead-001", "score": 82, "status": "aprovado" },
+              { "id": "ql-002", "lead_id": "lead-002", "score": 64, "status": "pendente" },
+              { "id": "ql-003", "lead_id": "lead-003", "score": 41, "status": "pendente" },
+              { "id": "ql-004", "lead_id": "lead-004", "score": 77, "status": "aprovado" },
+              { "id": "ql-005", "lead_id": "lead-005", "score": 55, "status": "pendente" }
+            ]
+          },
+          "oportunidade": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "cliente_id": { "tipo": "UUID", "fk": "cliente.id", "descricao": "Liga ao cliente" },
+              "etapa_pipeline_id": { "tipo": "UUID", "fk": "etapa_pipeline.id", "descricao": "Liga à etapa do pipeline" },
+              "valor_estimado": { "tipo": "DECIMAL", "descricao": "Valor estimado" },
+              "data_fechamento_prevista": { "tipo": "DATE", "descricao": "Data prevista de fecho" },
+              "status": { "tipo": "ENUM", "valores": ["aberta", "ganha", "perdida"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "oport-001", "cliente_id": "cli-001", "etapa_pipeline_id": "etp-003", "valor_estimado": 1240000, "data_fechamento_prevista": "2026-07-30", "status": "ganha" },
+              { "id": "oport-002", "cliente_id": "cli-002", "etapa_pipeline_id": "etp-002", "valor_estimado": 780000, "data_fechamento_prevista": "2026-08-15", "status": "aberta" },
+              { "id": "oport-003", "cliente_id": "cli-005", "etapa_pipeline_id": "etp-001", "valor_estimado": 540000, "data_fechamento_prevista": "2026-08-01", "status": "perdida" },
+              { "id": "oport-004", "cliente_id": "cli-007", "etapa_pipeline_id": "etp-003", "valor_estimado": 970000, "data_fechamento_prevista": "2026-07-20", "status": "ganha" }
+            ]
+          },
+          "pipeline_crm": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade (empresa)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do pipeline" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "pipe-001", "entidade_id": "emp-001", "nome": "Pipeline Comercial", "descricao": "Pipeline principal de vendas" }
+            ]
+          },
+          "etapa_pipeline": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pipeline_crm_id": { "tipo": "UUID", "fk": "pipeline_crm.id", "descricao": "Liga ao pipeline" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da etapa" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Posição no pipeline" }
+            },
+            "dados": [
+              { "id": "etp-001", "pipeline_crm_id": "pipe-001", "nome": "Novo Lead", "ordem": 1 },
+              { "id": "etp-002", "pipeline_crm_id": "pipe-001", "nome": "Em Análise", "ordem": 2 },
+              { "id": "etp-003", "pipeline_crm_id": "pipe-001", "nome": "Proposta Enviada", "ordem": 3 },
+              { "id": "etp-004", "pipeline_crm_id": "pipe-001", "nome": "Negociação", "ordem": 4 },
+              { "id": "etp-005", "pipeline_crm_id": "pipe-001", "nome": "Fechado", "ordem": 5 }
+            ]
+          },
+          "interacao": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (chamada, email, reunião, visita)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "data_hora": { "tipo": "TIMESTAMP", "descricao": "Data e hora" }
+            },
+            "dados": [
+              { "id": "int-001", "entidade_id": "ent-010", "tipo": "chamada", "descricao": "Confirmação de renovação de contrato anual.", "data_hora": "2026-07-14T10:30:00Z" },
+              { "id": "int-002", "entidade_id": "ent-011", "tipo": "email", "descricao": "Pedido de esclarecimento sobre fatura em atraso.", "data_hora": "2026-07-13T14:15:00Z" },
+              { "id": "int-003", "entidade_id": "ent-014", "tipo": "reuniao", "descricao": "Reclamação sobre tempo de resposta do suporte técnico.", "data_hora": "2026-07-12T09:00:00Z" },
+              { "id": "int-004", "entidade_id": "ent-012", "tipo": "chamada", "descricao": "Follow-up de proposta comercial enviada.", "data_hora": "2026-07-11T11:45:00Z" },
+              { "id": "int-005", "entidade_id": "ent-013", "tipo": "email", "descricao": "Envio de relatório mensal de desempenho.", "data_hora": "2026-07-10T16:00:00Z" }
+            ]
+          }
+        }
+      },
+      "rh": {
+        "tabelas": {
+          "departamento": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do departamento" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "dep-001", "nome": "Comercial", "descricao": "Vendas e relacionamento com clientes" },
+              { "id": "dep-002", "nome": "Financeiro", "descricao": "Contabilidade e finanças" },
+              { "id": "dep-003", "nome": "Recursos Humanos", "descricao": "Gestão de pessoal" },
+              { "id": "dep-004", "nome": "Tecnologia", "descricao": "Desenvolvimento e infraestrutura" }
+            ]
+          },
+          "cargo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "departamento_id": { "tipo": "UUID", "fk": "departamento.id", "descricao": "Departamento" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do cargo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "crg-001", "departamento_id": "dep-001", "nome": "Gestora de CRM", "descricao": "Gestão de relacionamento com clientes" },
+              { "id": "crg-002", "departamento_id": "dep-001", "nome": "Executivo de Vendas", "descricao": "Venda de soluções" },
+              { "id": "crg-003", "departamento_id": "dep-001", "nome": "Assistente Comercial", "descricao": "Suporte à equipa comercial" },
+              { "id": "crg-004", "departamento_id": "dep-002", "nome": "Analista Financeiro", "descricao": "Análise financeira" },
+              { "id": "crg-005", "departamento_id": "dep-002", "nome": "Contabilista", "descricao": "Contabilidade geral" },
+              { "id": "crg-006", "departamento_id": "dep-003", "nome": "Técnica de RH", "descricao": "Gestão administrativa de pessoal" },
+              { "id": "crg-007", "departamento_id": "dep-003", "nome": "Director de RH", "descricao": "Gestão estratégica de RH" },
+              { "id": "crg-008", "departamento_id": "dep-004", "nome": "Desenvolvedor Backend", "descricao": "Desenvolvimento de API" },
+              { "id": "crg-009", "departamento_id": "dep-004", "nome": "Desenvolvedor Frontend", "descricao": "Desenvolvimento de interface" },
+              { "id": "crg-010", "departamento_id": "dep-004", "nome": "DevOps Engineer", "descricao": "Infraestrutura e deploy" },
+              { "id": "crg-011", "departamento_id": "dep-004", "nome": "Técnico de Suporte", "descricao": "Suporte técnico" }
+            ]
+          },
+          "colaborador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Dados pessoais (liga à entidade)" },
+              "departamento_id": { "tipo": "UUID", "fk": "departamento.id", "descricao": "Departamento" },
+              "cargo_id": { "tipo": "UUID", "fk": "cargo.id", "descricao": "Cargo" },
+              "data_admissao": { "tipo": "DATE", "descricao": "Data de admissão" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo", "ferias"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "col-001", "entidade_id": "ent-002", "departamento_id": "dep-001", "cargo_id": "crg-001", "data_admissao": "2026-02-01", "status": "activo" },
+              { "id": "col-002", "entidade_id": "ent-003", "departamento_id": "dep-002", "cargo_id": "crg-004", "data_admissao": "2026-02-01", "status": "activo" },
+              { "id": "col-003", "entidade_id": "ent-004", "departamento_id": "dep-003", "cargo_id": "crg-006", "data_admissao": "2026-03-01", "status": "activo" },
+              { "id": "col-004", "entidade_id": "ent-005", "departamento_id": "dep-004", "cargo_id": "crg-008", "data_admissao": "2026-03-15", "status": "activo" }
+            ]
+          },
+          "presenca": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data": { "tipo": "DATE", "descricao": "Data do registo" },
+              "hora_entrada": { "tipo": "TIME", "descricao": "Hora de entrada" },
+              "hora_saida": { "tipo": "TIME", "descricao": "Hora de saída" },
+              "status": { "tipo": "ENUM", "valores": ["presente", "ausente", "atrasado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pre-001", "colaborador_id": "col-001", "data": "2026-07-15", "hora_entrada": "08:02", "hora_saida": "17:05", "status": "presente" },
+              { "id": "pre-002", "colaborador_id": "col-002", "data": "2026-07-15", "hora_entrada": "08:41", "hora_saida": "17:00", "status": "atrasado" },
+              { "id": "pre-003", "colaborador_id": "col-003", "data": "2026-07-15", "hora_entrada": null, "hora_saida": null, "status": "ausente" },
+              { "id": "pre-004", "colaborador_id": "col-004", "data": "2026-07-15", "hora_entrada": "07:58", "hora_saida": "17:02", "status": "presente" },
+              { "id": "pre-005", "colaborador_id": "col-001", "data": "2026-07-14", "hora_entrada": "08:00", "hora_saida": "17:00", "status": "presente" },
+              { "id": "pre-006", "colaborador_id": "col-002", "data": "2026-07-14", "hora_entrada": "08:05", "hora_saida": "17:10", "status": "presente" },
+              { "id": "pre-007", "colaborador_id": "col-003", "data": "2026-07-14", "hora_entrada": "07:55", "hora_saida": "17:00", "status": "presente" },
+              { "id": "pre-008", "colaborador_id": "col-004", "data": "2026-07-14", "hora_entrada": "08:00", "hora_saida": "17:05", "status": "presente" }
+            ]
+          },
+          "ausencia": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (férias, baixa médica, licença, falta)" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim" },
+              "motivo": { "tipo": "TEXT", "descricao": "Motivo" }
+            },
+            "dados": []
+          },
+          "contrato_trabalho": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim (se temporário)" },
+              "tipo_contrato": { "tipo": "VARCHAR", "descricao": "Tipo (efectivo, temporário, estágio)" },
+              "salario": { "tipo": "DECIMAL", "descricao": "Salário base" }
+            },
+            "dados": [
+              { "id": "ct-001", "colaborador_id": "col-001", "data_inicio": "2026-02-01", "data_fim": null, "tipo_contrato": "efectivo", "salario": 350000 },
+              { "id": "ct-002", "colaborador_id": "col-002", "data_inicio": "2026-02-01", "data_fim": null, "tipo_contrato": "efectivo", "salario": 320000 },
+              { "id": "ct-003", "colaborador_id": "col-003", "data_inicio": "2026-03-01", "data_fim": null, "tipo_contrato": "efectivo", "salario": 280000 },
+              { "id": "ct-004", "colaborador_id": "col-004", "data_inicio": "2026-03-15", "data_fim": "2026-09-15", "tipo_contrato": "temporario", "salario": 250000 }
+            ]
+          },
+          "avaliacao_desempenho": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data_avaliacao": { "tipo": "DATE", "descricao": "Data da avaliação" },
+              "nota": { "tipo": "DECIMAL", "descricao": "Nota geral" },
+              "comentarios": { "tipo": "TEXT", "descricao": "Observações" }
+            },
+            "dados": [
+              { "id": "av-001", "colaborador_id": "col-001", "data_avaliacao": "2026-06-30", "nota": 4.5, "comentarios": "Excelente desempenho na gestão de clientes." },
+              { "id": "av-002", "colaborador_id": "col-002", "data_avaliacao": "2026-06-30", "nota": 4.2, "comentarios": "Bom desempenho comercial." }
+            ]
+          },
+          "beneficio": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do benefício" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "ben-001", "nome": "Seguro de Saúde", "descricao": "Cobertura médica para colaborador e familiares" },
+              { "id": "ben-002", "nome": "Subsídio de Transporte", "descricao": "Ajuda de custo para deslocações" },
+              { "id": "ben-003", "nome": "Formação Contínua", "descricao": "Orçamento anual para formações" }
+            ]
+          },
+          "atribuicao_beneficio": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "beneficio_id": { "tipo": "UUID", "fk": "beneficio.id", "descricao": "Liga ao benefício" },
+              "data_atribuicao": { "tipo": "DATE", "descricao": "Data de atribuição" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ab-001", "colaborador_id": "col-001", "beneficio_id": "ben-001", "data_atribuicao": "2026-02-01", "status": "activo" },
+              { "id": "ab-002", "colaborador_id": "col-001", "beneficio_id": "ben-002", "data_atribuicao": "2026-02-01", "status": "activo" },
+              { "id": "ab-003", "colaborador_id": "col-002", "beneficio_id": "ben-001", "data_atribuicao": "2026-02-01", "status": "activo" },
+              { "id": "ab-004", "colaborador_id": "col-003", "beneficio_id": "ben-001", "data_atribuicao": "2026-03-01", "status": "activo" },
+              { "id": "ab-005", "colaborador_id": "col-004", "beneficio_id": "ben-003", "data_atribuicao": "2026-03-15", "status": "activo" }
+            ]
+          }
+        }
+      },
+      "financeiro": {
+        "tabelas": {
+          "conta": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da conta (ex: BTA, Caixa)" },
+              "moeda": { "tipo": "VARCHAR", "descricao": "Moeda (AOA, USD, EUR)" },
+              "saldo_inicial": { "tipo": "DECIMAL", "descricao": "Saldo inicial" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cta-001", "empresa_id": "emp-001", "nome": "BTA — Conta Principal", "moeda": "AOA", "saldo_inicial": 15000000, "status": "activo" },
+              { "id": "cta-002", "empresa_id": "emp-001", "nome": "Caixa — Escritório", "moeda": "AOA", "saldo_inicial": 500000, "status": "activo" },
+              { "id": "cta-003", "empresa_id": "emp-001", "nome": "BFA — Conta Operacional", "moeda": "AOA", "saldo_inicial": 9180000, "status": "activo" }
+            ]
+          },
+          "categoria_financeira": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da categoria" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (receita, despesa)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cf-001", "empresa_id": "emp-001", "nome": "Vendas de Software", "tipo": "receita", "descricao": "Receita com licenças", "status": "activo" },
+              { "id": "cf-002", "empresa_id": "emp-001", "nome": "Serviços de Consultoria", "tipo": "receita", "descricao": "Receita com implementação", "status": "activo" },
+              { "id": "cf-003", "empresa_id": "emp-001", "nome": "Salários", "tipo": "despesa", "descricao": "Remunerações do pessoal", "status": "activo" },
+              { "id": "cf-004", "empresa_id": "emp-001", "nome": "Infraestrutura", "tipo": "despesa", "descricao": "Custos com equipamentos e serviços", "status": "activo" },
+              { "id": "cf-005", "empresa_id": "emp-001", "nome": "Marketing", "tipo": "despesa", "descricao": "Despesas comerciais", "status": "activo" }
+            ]
+          },
+          "centro_de_custo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do centro de custo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "responsavel_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Responsável (pode ser NULL)" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cc-001", "empresa_id": "emp-001", "nome": "Departamento Comercial", "descricao": "Custos do comercial", "responsavel_id": "col-001", "status": "activo" },
+              { "id": "cc-002", "empresa_id": "emp-001", "nome": "Departamento Financeiro", "descricao": "Custos financeiros", "responsavel_id": "col-002", "status": "activo" },
+              { "id": "cc-003", "empresa_id": "emp-001", "nome": "Departamento de RH", "descricao": "Custos de RH", "responsavel_id": "col-003", "status": "activo" },
+              { "id": "cc-004", "empresa_id": "emp-001", "nome": "Departamento de TI", "descricao": "Custos de tecnologia", "responsavel_id": "col-004", "status": "activo" }
+            ]
+          },
+          "periodo_fiscal": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "ano": { "tipo": "INTEGER", "descricao": "Ano fiscal" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim" },
+              "status": { "tipo": "ENUM", "valores": ["aberto", "fechado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pf-001", "empresa_id": "emp-001", "ano": 2026, "data_inicio": "2026-01-01", "data_fim": "2026-12-31", "status": "aberto" }
+            ]
+          },
+          "lancamento": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "conta_id": { "tipo": "UUID", "fk": "conta.id", "descricao": "Liga à conta" },
+              "categoria_id": { "tipo": "UUID", "fk": "categoria_financeira.id", "descricao": "Liga à categoria financeira" },
+              "centro_custo_id": { "tipo": "UUID", "fk": "centro_de_custo.id", "descricao": "Liga ao centro de custo" },
+              "periodo_fiscal_id": { "tipo": "UUID", "fk": "periodo_fiscal.id", "descricao": "Liga ao período fiscal" },
+              "data": { "tipo": "DATE", "descricao": "Data do lançamento" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (receita, despesa, transferência)" },
+              "valor": { "tipo": "DECIMAL", "descricao": "Valor" },
+              "referencia": { "tipo": "VARCHAR", "descricao": "Referência/documento" }
+            },
+            "dados": [
+              { "id": "lan-001", "conta_id": "cta-001", "categoria_id": "cf-003", "centro_custo_id": "cc-003", "periodo_fiscal_id": "pf-001", "data": "2026-07-01", "descricao": "Salários Julho — Departamento Comercial", "tipo": "despesa", "valor": 1250000, "referencia": "REC-2026-001" },
+              { "id": "lan-002", "conta_id": "cta-001", "categoria_id": "cf-004", "centro_custo_id": "cc-004", "periodo_fiscal_id": "pf-001", "data": "2026-07-05", "descricao": "Licença servidor cloud — Julho", "tipo": "despesa", "valor": 890000, "referencia": "REC-2026-002" },
+              { "id": "lan-003", "conta_id": "cta-001", "categoria_id": "cf-001", "centro_custo_id": "cc-001", "periodo_fiscal_id": "pf-001", "data": "2026-07-10", "descricao": "Venda licença KIAR ERP — Angotêxtil", "tipo": "receita", "valor": 1240000, "referencia": "FT-2026/104" },
+              { "id": "lan-004", "conta_id": "cta-001", "categoria_id": "cf-005", "centro_custo_id": "cc-001", "periodo_fiscal_id": "pf-001", "data": "2026-07-12", "descricao": "Campanha Google Ads — Julho", "tipo": "despesa", "valor": 320000, "referencia": "REC-2026-003" },
+              { "id": "lan-005", "conta_id": "cta-002", "categoria_id": "cf-002", "centro_custo_id": "cc-002", "periodo_fiscal_id": "pf-001", "data": "2026-07-14", "descricao": "Serviço de implementação — Construtora Talatona", "tipo": "receita", "valor": 2100000, "referencia": "FT-2026/106" }
+            ]
+          }
+        }
+      },
+      "vendas": {
+        "tabelas": {
+          "produto": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do produto" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "preco_venda": { "tipo": "DECIMAL", "descricao": "Preço de venda" },
+              "unidade_medida": { "tipo": "VARCHAR", "descricao": "Unidade (un, kg, lt, m)" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "prod-001", "empresa_id": "emp-001", "nome": "Licença KIAR ERP — Essencial", "descricao": "Licença anual para até 5 utilizadores", "preco_venda": 185000, "unidade_medida": "un", "status": "activo" },
+              { "id": "prod-002", "empresa_id": "emp-001", "nome": "Licença KIAR ERP — Profissional", "descricao": "Licença anual ilimitada", "preco_venda": 320000, "unidade_medida": "un", "status": "activo" },
+              { "id": "prod-003", "empresa_id": "emp-001", "nome": "Módulo BI adicional", "descricao": "Módulo complementar de Business Intelligence", "preco_venda": 95000, "unidade_medida": "un", "status": "activo" },
+              { "id": "prod-004", "empresa_id": "emp-001", "nome": "Implementação e formação", "descricao": "Serviço de implementação e formação do pessoal", "preco_venda": 450000, "unidade_medida": "un", "status": "activo" },
+              { "id": "prod-005", "empresa_id": "emp-001", "nome": "Suporte Premium (mensal)", "descricao": "Suporte técnico prioritário 24/7", "preco_venda": 60000, "unidade_medida": "un", "status": "activo" }
+            ]
+          },
+          "proposta": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "cliente_id": { "tipo": "UUID", "fk": "cliente.id", "descricao": "Liga ao cliente" },
+              "data": { "tipo": "DATE", "descricao": "Data da proposta" },
+              "valor_total": { "tipo": "DECIMAL", "descricao": "Valor total proposto" },
+              "status": { "tipo": "ENUM", "valores": ["rascunho", "enviada", "aceite", "rejeitada"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "prop-001", "cliente_id": "cli-001", "data": "2026-07-10", "valor_total": 1240000, "status": "aceite" },
+              { "id": "prop-002", "cliente_id": "cli-002", "data": "2026-07-12", "valor_total": 780000, "status": "enviada" },
+              { "id": "prop-003", "cliente_id": "cli-005", "data": "2026-07-08", "valor_total": 540000, "status": "rejeitada" },
+              { "id": "prop-004", "cliente_id": "cli-007", "data": "2026-07-05", "valor_total": 970000, "status": "aceite" },
+              { "id": "prop-005", "cliente_id": "cli-003", "data": "2026-07-15", "valor_total": 450000, "status": "rascunho" }
+            ]
+          },
+          "pedido_venda": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "proposta_id": { "tipo": "UUID", "fk": "proposta.id", "descricao": "Liga à proposta (opcional)" },
+              "data": { "tipo": "DATE", "descricao": "Data do pedido" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "confirmado", "entregue", "cancelado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pv-001", "proposta_id": "prop-001", "data": "2026-07-10", "status": "confirmado" },
+              { "id": "pv-002", "proposta_id": "prop-004", "data": "2026-07-05", "status": "entregue" },
+              { "id": "pv-003", "proposta_id": null, "data": "2026-07-14", "status": "pendente" }
+            ]
+          },
+          "item_pedido": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pedido_venda_id": { "tipo": "UUID", "fk": "pedido_venda.id", "descricao": "Liga ao pedido" },
+              "produto_id": { "tipo": "UUID", "fk": "produto.id", "descricao": "Liga ao produto" },
+              "quantidade": { "tipo": "INTEGER", "descricao": "Quantidade" },
+              "preco_unitario": { "tipo": "DECIMAL", "descricao": "Preço unitário" },
+              "desconto": { "tipo": "DECIMAL", "descricao": "Desconto aplicado" },
+              "total": { "tipo": "DECIMAL", "descricao": "Total (qty × preco - desconto)" }
+            },
+            "dados": [
+              { "id": "ip-001", "pedido_venda_id": "pv-001", "produto_id": "prod-002", "quantidade": 1, "preco_unitario": 320000, "desconto": 0, "total": 320000 },
+              { "id": "ip-002", "pedido_venda_id": "pv-001", "produto_id": "prod-004", "quantidade": 1, "preco_unitario": 450000, "desconto": 0, "total": 450000 },
+              { "id": "ip-003", "pedido_venda_id": "pv-001", "produto_id": "prod-005", "quantidade": 3, "preco_unitario": 60000, "desconto": 0, "total": 180000 },
+              { "id": "ip-004", "pedido_venda_id": "pv-002", "produto_id": "prod-002", "quantidade": 2, "preco_unitario": 320000, "desconto": 30000, "total": 610000 },
+              { "id": "ip-005", "pedido_venda_id": "pv-002", "produto_id": "prod-003", "quantidade": 1, "preco_unitario": 95000, "desconto": 0, "total": 95000 },
+              { "id": "ip-006", "pedido_venda_id": "pv-003", "produto_id": "prod-001", "quantidade": 1, "preco_unitario": 185000, "desconto": 0, "total": 185000 }
+            ]
+          },
+          "fatura": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pedido_venda_id": { "tipo": "UUID", "fk": "pedido_venda.id", "descricao": "Liga ao pedido" },
+              "numero": { "tipo": "VARCHAR", "descricao": "Número da fatura" },
+              "data_emissao": { "tipo": "DATE", "descricao": "Data de emissão" },
+              "valor_total": { "tipo": "DECIMAL", "descricao": "Valor da fatura" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "paga", "atrasada"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "fat-001", "pedido_venda_id": "pv-001", "numero": "FT 2026/104", "data_emissao": "2026-07-10", "valor_total": 1240000, "status": "paga" },
+              { "id": "fat-002", "pedido_venda_id": "pv-002", "numero": "FT 2026/106", "data_emissao": "2026-07-14", "valor_total": 2100000, "status": "pendente" },
+              { "id": "fat-003", "pedido_venda_id": "pv-003", "numero": "FT 2026/098", "data_emissao": "2026-06-28", "valor_total": 780000, "status": "atrasada" }
+            ]
+          }
+        }
+      },
+      "bi": {
+        "tabelas": {
+          "dashboard": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do dashboard" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "id": "dash-001", "empresa_id": "emp-001", "nome": "Dashboard Principal", "descricao": "Visão geral do negócio", "ativo": true },
+              { "id": "dash-002", "empresa_id": "emp-001", "nome": "Dashboard Comercial", "descricao": "Indicadores de vendas e CRM", "ativo": true },
+              { "id": "dash-003", "empresa_id": "emp-001", "nome": "Dashboard Financeiro", "descricao": "Indicadores financeiros", "ativo": true }
+            ]
+          },
+          "indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do indicador" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "formula": { "tipo": "TEXT", "descricao": "Fórmula de cálculo" },
+              "unidade": { "tipo": "VARCHAR", "descricao": "Unidade de medida" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "id": "ind-001", "empresa_id": "emp-001", "nome": "Taxa de conversão de leads", "descricao": "Percentual de leads convertidos em clientes", "formula": "(leads_convertidos / total_leads) * 100", "unidade": "%", "ativo": true },
+              { "id": "ind-002", "empresa_id": "emp-001", "nome": "Satisfação do cliente (CSAT)", "descricao": "Nota média de satisfação", "formula": "sum(notas) / count(respostas)", "unidade": "/5", "ativo": true },
+              { "id": "ind-003", "empresa_id": "emp-001", "nome": "Ciclo médio de venda", "descricao": "Dias entre primeiro contacto e fecho", "formula": "avg(data_fechamento - data_criacao)", "unidade": "dias", "ativo": true },
+              { "id": "ind-004", "empresa_id": "emp-001", "nome": "Assiduidade RH", "descricao": "Percentual de presenças", "formula": "(dias_presentes / dias_uteis) * 100", "unidade": "%", "ativo": true },
+              { "id": "ind-005", "empresa_id": "emp-001", "nome": "Margem operacional", "descricao": "Lucro operacional sobre receita", "formula": "(lucro_operacional / receita) * 100", "unidade": "%", "ativo": true },
+              { "id": "ind-006", "empresa_id": "emp-001", "nome": "Cumprimento orçamental", "descricao": "Percentual de despesa vs orçamento", "formula": "(despesa_real / orçamento) * 100", "unidade": "%", "ativo": true }
+            ]
+          },
+          "valor_indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "data_referencia": { "tipo": "DATE", "descricao": "Data de referência" },
+              "valor": { "tipo": "DECIMAL", "descricao": "Valor calculado" }
+            },
+            "dados": [
+              { "id": "vi-001", "indicador_id": "ind-001", "data_referencia": "2026-07-01", "valor": 28 },
+              { "id": "vi-002", "indicador_id": "ind-002", "data_referencia": "2026-07-01", "valor": 4.4 },
+              { "id": "vi-003", "indicador_id": "ind-003", "data_referencia": "2026-07-01", "valor": 21 },
+              { "id": "vi-004", "indicador_id": "ind-004", "data_referencia": "2026-07-01", "valor": 96 },
+              { "id": "vi-005", "indicador_id": "ind-005", "data_referencia": "2026-07-01", "valor": 22 },
+              { "id": "vi-006", "indicador_id": "ind-006", "data_referencia": "2026-07-01", "valor": 91 }
+            ]
+          },
+          "meta_indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "periodo_inicio": { "tipo": "DATE", "descricao": "Início do período" },
+              "periodo_fim": { "tipo": "DATE", "descricao": "Fim do período" },
+              "valor_meta": { "tipo": "DECIMAL", "descricao": "Valor esperado" }
+            },
+            "dados": [
+              { "id": "mi-001", "indicador_id": "ind-001", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 35 },
+              { "id": "mi-002", "indicador_id": "ind-002", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 4.6 },
+              { "id": "mi-003", "indicador_id": "ind-003", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 18 },
+              { "id": "mi-004", "indicador_id": "ind-004", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 97 },
+              { "id": "mi-005", "indicador_id": "ind-005", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 25 },
+              { "id": "mi-006", "indicador_id": "ind-006", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 95 }
+            ]
+          },
+          "widget_dashboard": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "dashboard_id": { "tipo": "UUID", "fk": "dashboard.id", "descricao": "Liga ao dashboard" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "tipo_grafico": { "tipo": "VARCHAR", "descricao": "Tipo (gráfico, tabela, contador, mapa)" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Posição no dashboard" },
+              "configuracao": { "tipo": "JSONB", "descricao": "Configurações visuais" }
+            },
+            "dados": [
+              { "id": "wd-001", "dashboard_id": "dash-001", "indicador_id": "ind-001", "tipo_grafico": "contador", "ordem": 1, "configuracao": { "cor": "#3B82F6", "icone": "TrendUp" } },
+              { "id": "wd-002", "dashboard_id": "dash-001", "indicador_id": "ind-002", "tipo_grafico": "contador", "ordem": 2, "configuracao": { "cor": "#10B981", "icone": "Smile" } },
+              { "id": "wd-003", "dashboard_id": "dash-001", "indicador_id": "ind-003", "tipo_grafico": "grafico", "ordem": 3, "configuracao": { "tipo_grafico": "barra", "cor": "#F59E0B" } },
+              { "id": "wd-004", "dashboard_id": "dash-001", "indicador_id": "ind-004", "tipo_grafico": "contador", "ordem": 4, "configuracao": { "cor": "#8B5CF6", "icone": "Users" } }
+            ]
+          }
+        }
+      }
+    },
+    "relacionamentos": {
+      "descricao": "Mapa completo de relações entre tabelas (conforme ERD)",
+      "fluxos": {
+        "central": "entidade → utilizador, cliente, lead, colaborador, interacao, pedido_venda, conta",
+        "crm": "entidade → lead → qualificacao_lead; entidade → oportunidade → etapa_pipeline → pipeline_crm; entidade → interacao",
+        "vendas": "oportunidade → proposta → pedido_venda → fatura; pedido_venda → item_pedido → produto",
+        "rh": "entidade → colaborador → presenca, ausencia, contrato_trabalho, avaliacao_desempenho, atribuicao_beneficio; departamento → cargo → colaborador",
+        "financeiro": "empresa → conta → lancamento → categoria_financeira, centro_de_custo, periodo_fiscal",
+        "bi": "empresa → indicador → valor_indicador, meta_indicador; empresa → dashboard → widget_dashboard → indicador",
+        "auth": "empresa → modulo → empresa_modulo → empresa; utilizador → perfil → perfil_permissao → permissao"
+      }
+    },
+    "resumo": {
+      "total_tabelas": 34,
+      "total_registos_seed": {
+        "empresa": 1,
+        "modulo": 6,
+        "empresa_modulo": 6,
+        "utilizador": 5,
+        "perfil": 5,
+        "permissao": 18,
+        "perfil_permissao": 18,
+        "entidade": 17,
+        "cliente": 7,
+        "lead": 5,
+        "qualificacao_lead": 5,
+        "oportunidade": 4,
+        "pipeline_crm": 1,
+        "etapa_pipeline": 5,
+        "interacao": 5,
+        "departamento": 4,
+        "cargo": 11,
+        "colaborador": 4,
+        "presenca": 8,
+        "ausencia": 0,
+        "contrato_trabalho": 4,
+        "avaliacao_desempenho": 2,
+        "beneficio": 3,
+        "atribuicao_beneficio": 5,
+        "conta": 3,
+        "categoria_financeira": 5,
+        "centro_de_custo": 4,
+        "periodo_fiscal": 1,
+        "lancamento": 5,
+        "produto": 5,
+        "proposta": 5,
+        "pedido_venda": 3,
+        "item_pedido": 6,
+        "fatura": 3,
+        "dashboard": 3,
+        "indicador": 6,
+        "valor_indicador": 6,
+        "meta_indicador": 6,
+        "widget_dashboard": 4
+      }
+    }
+  },
+  {
+    "sistema": {
+      "nome": "KIAR ERP",
+      "versao": "1.0.0-MVP",
+      "descricao": "Sistema ERP completo para gestão empresarial — módulos configuráveis",
+      "empresa": {
+        "nome": "Escola Kianda",
+        "nif": "5412345678",
+        "setor": "Educação",
+        "morada": "Rua da Escola, Luanda, Angola",
+        "telefone": "+244 222 123 456",
+        "email": "info@escolakianda.ao",
+        "site": "www.escolakianda.ao"
+      },
+      "seguranca": {
+        "duploFator": true,
+        "expiracaoSessao": "30 minutos",
+        "politicaPassword": "Mínimo 8 caracteres, maiúsculas, números e símbolos"
+      },
+      "terminologia": {
+        "clientes": "Alunos",
+        "leads": "Encarregados",
+        "interacoes": "Contactos",
+        "colaboradores": "Professores",
+        "departamentos": "Departamentos",
+        "cargos": "Cargos",
+        "presencas": "Presenças",
+        "candidaturas": "Inscrições",
+        "produtos": "Serviços",
+        "propostas": "Propostas",
+        "faturas": "Pagamentos",
+        "lancamentos": "Lançamentos",
+        "orcamentos": "Orçamentos",
+        "indicadores": "Indicadores",
+        "relatorios": "Relatórios",
+        "utilizadores": "Utilizadores",
+        "permissoes": "Permissões",
+        "modulo_crm": "Registo Escolar",
+        "modulo_rh": "Corpo Docente",
+        "modulo_financeiro": "Financeiro",
+        "modulo_vendas": "Serviços",
+        "modulo_bi": "Relatórios",
+        "subtitulo_crm": "Alunos, encarregados e contactos escolares.",
+        "subtitulo_rh": "Professores, departamentos e assiduidade.",
+        "subtitulo_financeiro": "Propinas, pagamentos e fluxo de caixa.",
+        "subtitulo_vendas": "Serviços, propostas e pagamentos.",
+        "subtitulo_bi": "Dashboards, relatórios e indicadores escolares.",
+        "dashboard_clientes_recentes": "Alunos recentes",
+        "dashboard_modulo_crm": "Registo Escolar",
+        "dashboard_indicadores": "Indicadores Escolares",
+        "dashboard_metas": "Metas do trimestre"
+      }
+    },
+    "configuracao_modulos": {
+      "descricao": "Activar/desactivar módulos do sistema. Apenas módulos activos são apresentados na interface.",
+      "modulos": {
+        "core": {
+          "nome": "Core / Administração",
+          "codigo": "CORE",
+          "ativo": true,
+          "obrigatorio": true,
+          "descricao": "Gestão de empresa, módulos, utilizadores e permissões"
+        },
+        "crm": {
+          "nome": "CRM",
+          "codigo": "CRM",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Gestão de clientes, leads, oportunidades, pipeline e interações"
+        },
+        "rh": {
+          "nome": "Recursos Humanos",
+          "codigo": "RH",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Colaboradores, departamentos, cargos, presenças, ausências e avaliações"
+        },
+        "financeiro": {
+          "nome": "Financeiro",
+          "codigo": "FIN",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Contas, lançamentos, categorias, centros de custo e períodos fiscais"
+        },
+        "vendas": {
+          "nome": "Vendas",
+          "codigo": "VEN",
+          "ativo": false,
+          "obrigatorio": false,
+          "descricao": "Produtos, propostas, pedidos de venda, itens e facturas"
+        },
+        "bi": {
+          "nome": "Business Intelligence",
+          "codigo": "BI",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Dashboards, widgets, indicadores, valores e metas"
+        }
+      }
+    },
+    "modulos": {
+      "core": {
+        "tabelas": {
+          "empresa": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da empresa" },
+              "nuit": { "tipo": "VARCHAR", "descricao": "Número de identificação fiscal" },
+              "endereco": { "tipo": "VARCHAR", "descricao": "Endereço" },
+              "telefone": { "tipo": "VARCHAR", "descricao": "Telefone" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email" },
+              "logo": { "tipo": "VARCHAR/TEXT", "descricao": "URL ou path do logo" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              {
+                "id": "emp-002",
+                "nome": "Escola Kianda",
+                "nuit": "5412345678",
+                "endereco": "Rua da Escola, Luanda, Angola",
+                "telefone": "+244 222 123 456",
+                "email": "info@escolakianda.ao",
+                "logo": null,
+                "data_criacao": "2026-01-15T00:00:00Z",
+                "status": "activo"
+              }
+            ]
+          },
+          "modulo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "codigo": { "tipo": "VARCHAR", "descricao": "Código único (ex: CRM, RH)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do módulo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "icone": { "tipo": "VARCHAR", "descricao": "Ícone do módulo" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Ordem de exibição" }
+            },
+            "dados": [
+              { "id": "mod-001", "codigo": "CORE", "nome": "Core / Administração", "descricao": "Gestão de empresa e sistema", "icone": "Gear", "ordem": 1 },
+              { "id": "mod-002", "codigo": "CRM", "nome": "CRM", "descricao": "Gestão de clientes e leads", "icone": "Handshake", "ordem": 2 },
+              { "id": "mod-003", "codigo": "RH", "nome": "Recursos Humanos", "descricao": "Gestão de pessoal", "icone": "UsersThree", "ordem": 3 },
+              { "id": "mod-004", "codigo": "FIN", "nome": "Financeiro", "descricao": "Gestão financeira", "icone": "Money", "ordem": 4 },
+              { "id": "mod-005", "codigo": "VEN", "nome": "Vendas", "descricao": "Gestão comercial", "icone": "ShoppingCart", "ordem": 5 },
+              { "id": "mod-006", "codigo": "BI", "nome": "Business Intelligence", "descricao": "Análise e relatórios", "icone": "ChartLineUp", "ordem": 6 }
+            ]
+          },
+          "empresa_modulo": {
+            "tipo": "associativa",
+            "colunas": {
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "pk": true, "descricao": "Liga à empresa" },
+              "modulo_id": { "tipo": "UUID", "fk": "modulo.id", "pk": true, "descricao": "Liga ao módulo" },
+              "data_ativacao": { "tipo": "DATE", "descricao": "Data de activação" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "empresa_id": "emp-002", "modulo_id": "mod-001", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-002", "modulo_id": "mod-002", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-002", "modulo_id": "mod-003", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-002", "modulo_id": "mod-004", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-002", "modulo_id": "mod-005", "data_ativacao": "2026-01-15", "ativo": false },
+              { "empresa_id": "emp-002", "modulo_id": "mod-006", "data_ativacao": "2026-01-15", "ativo": true }
+            ]
+          },
+          "utilizador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade (dados pessoais)" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "perfil_id": { "tipo": "UUID", "fk": "perfil.id", "descricao": "Liga ao perfil" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email de login" },
+              "password_hash": { "tipo": "VARCHAR", "descricao": "Hash da password" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" }
+            },
+            "dados": [
+              { "id": "usr-006", "entidade_id": "ent-022", "empresa_id": "emp-002", "perfil_id": "perf-001", "email": "diretor@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-007", "entidade_id": "ent-023", "empresa_id": "emp-002", "perfil_id": "perf-002", "email": "secretaria@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-008", "entidade_id": "ent-024", "empresa_id": "emp-002", "perfil_id": "perf-004", "email": "professor1@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-009", "entidade_id": "ent-025", "empresa_id": "emp-002", "perfil_id": "perf-005", "email": "tesoureiro@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" }
+            ]
+          },
+          "perfil": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do perfil (ex: Administrador, Gestor)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "perf-001", "nome": "Administrador", "descricao": "Acesso total ao sistema" },
+              { "id": "perf-002", "nome": "Diretor", "descricao": "Gestão escolar" },
+              { "id": "perf-003", "nome": "Professor", "descricao": "Acesso a alunos e notas" },
+              { "id": "perf-004", "nome": "Secretária", "descricao": "Gestão administrativa" },
+              { "id": "perf-005", "nome": "Tesoureiro", "descricao": "Gestão financeira" }
+            ]
+          },
+          "permissao": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da permissão" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "modulo": { "tipo": "VARCHAR", "descricao": "Módulo a que se refere" },
+              "acao": { "tipo": "VARCHAR", "descricao": "Acção (criar, ler, editar, eliminar)" }
+            },
+            "dados": [
+              { "id": "perm-001", "nome": "CRM_Criar", "descricao": "Criar registos no CRM", "modulo": "CRM", "acao": "criar" },
+              { "id": "perm-002", "nome": "CRM_Ler", "descricao": "Ler registos no CRM", "modulo": "CRM", "acao": "ler" },
+              { "id": "perm-003", "nome": "CRM_Editar", "descricao": "Editar registos no CRM", "modulo": "CRM", "acao": "editar" },
+              { "id": "perm-004", "nome": "CRM_Eliminar", "descricao": "Eliminar registos no CRM", "modulo": "CRM", "acao": "eliminar" },
+              { "id": "perm-005", "nome": "RH_Criar", "descricao": "Criar registos no RH", "modulo": "RH", "acao": "criar" },
+              { "id": "perm-006", "nome": "RH_Ler", "descricao": "Ler registos no RH", "modulo": "RH", "acao": "ler" },
+              { "id": "perm-007", "nome": "RH_Editar", "descricao": "Editar registos no RH", "modulo": "RH", "acao": "editar" },
+              { "id": "perm-008", "nome": "RH_Eliminar", "descricao": "Eliminar registos no RH", "modulo": "RH", "acao": "eliminar" },
+              { "id": "perm-009", "nome": "FIN_Criar", "descricao": "Criar registos no Financeiro", "modulo": "Financeiro", "acao": "criar" },
+              { "id": "perm-010", "nome": "FIN_Ler", "descricao": "Ler registos no Financeiro", "modulo": "Financeiro", "acao": "ler" },
+              { "id": "perm-011", "nome": "FIN_Editar", "descricao": "Editar registos no Financeiro", "modulo": "Financeiro", "acao": "editar" },
+              { "id": "perm-012", "nome": "FIN_Eliminar", "descricao": "Eliminar registos no Financeiro", "modulo": "Financeiro", "acao": "eliminar" },
+              { "id": "perm-013", "nome": "VEN_Criar", "descricao": "Criar registos em Vendas", "modulo": "Vendas", "acao": "criar" },
+              { "id": "perm-014", "nome": "VEN_Ler", "descricao": "Ler registos em Vendas", "modulo": "Vendas", "acao": "ler" },
+              { "id": "perm-015", "nome": "VEN_Editar", "descricao": "Editar registos em Vendas", "modulo": "Vendas", "acao": "editar" },
+              { "id": "perm-016", "nome": "VEN_Eliminar", "descricao": "Eliminar registos em Vendas", "modulo": "Vendas", "acao": "eliminar" },
+              { "id": "perm-017", "nome": "BI_Ler", "descricao": "Ler relatórios e indicadores", "modulo": "BI", "acao": "ler" },
+              { "id": "perm-018", "nome": "BI_Criar", "descricao": "Criar relatórios e indicadores", "modulo": "BI", "acao": "criar" }
+            ]
+          },
+          "perfil_permissao": {
+            "tipo": "associativa",
+            "colunas": {
+              "perfil_id": { "tipo": "UUID", "fk": "perfil.id", "pk": true, "descricao": "Liga ao perfil" },
+              "permissao_id": { "tipo": "UUID", "fk": "permissao.id", "pk": true, "descricao": "Liga à permissão" }
+            },
+            "dados": [
+              { "perfil_id": "perf-001", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-004" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-007" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-008" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-012" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-015" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-016" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-018" }
+            ]
+          }
+        }
+      },
+      "crm": {
+        "tabelas": {
+          "entidade": {
+            "descricao": "Tabela central — representa qualquer pessoa ou organização. Liga-se a 15+ tabelas.",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (pessoa, empresa)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome completo ou razão social" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email principal" },
+              "telefone": { "tipo": "VARCHAR", "descricao": "Telefone" },
+              "nif": { "tipo": "VARCHAR", "descricao": "Número de identificação fiscal" },
+              "endereco": { "tipo": "VARCHAR", "descricao": "Endereço" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ent-022", "tipo": "pessoa", "nome": "João Diretor", "email": "diretor@escolakianda.ao", "telefone": "+244 912 345 678", "nif": "5412345679", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-023", "tipo": "pessoa", "nome": "Maria Secretária", "email": "secretaria@escolakianda.ao", "telefone": "+244 923 456 789", "nif": "5412345680", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-024", "tipo": "pessoa", "nome": "Pedro Professor", "email": "professor1@escolakianda.ao", "telefone": "+244 934 567 890", "nif": "5412345681", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-025", "tipo": "pessoa", "nome": "Ana Tesoureira", "email": "tesoureiro@escolakianda.ao", "telefone": "+244 945 678 901", "nif": "5412345682", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-026", "tipo": "pessoa", "nome": "Carlos Aluno", "email": "carlos.aluno@escolakianda.ao", "telefone": "+244 956 789 012", "nif": "5412345683", "endereco": "Luanda", "data_criacao": "2026-01-20T00:00:00Z", "status": "activo" },
+              { "id": "ent-027", "tipo": "pessoa", "nome": "Mariana Aluna", "email": "mariana.aluna@escolakianda.ao", "telefone": "+244 967 890 123", "nif": "5412345684", "endereco": "Luanda", "data_criacao": "2026-02-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-028", "tipo": "pessoa", "nome": "José Aluno", "email": "jose.aluno@escolakianda.ao", "telefone": "+244 978 901 234", "nif": "5412345685", "endereco": "Luanda", "data_criacao": "2026-02-15T00:00:00Z", "status": "activo" }
+            ]
+          },
+          "cliente": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à tabela entidade" },
+              "data_registro": { "tipo": "DATE", "descricao": "Data de registo" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cli-008", "entidade_id": "ent-026", "data_registro": "2026-01-20", "status": "activo" },
+              { "id": "cli-009", "entidade_id": "ent-027", "data_registro": "2026-02-01", "status": "activo" },
+              { "id": "cli-010", "entidade_id": "ent-028", "data_registro": "2026-02-15", "status": "activo" }
+            ]
+          },
+          "lead": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à tabela entidade" },
+              "pipeline_id": { "tipo": "UUID", "fk": "pipeline_crm.id", "descricao": "Liga ao pipeline" },
+              "origem": { "tipo": "VARCHAR", "descricao": "De onde veio o lead" },
+              "status": { "tipo": "ENUM", "valores": ["novo", "qualificado", "convertido", "perdido"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "lead-006", "entidade_id": "ent-022", "pipeline_id": "pipe-002", "origem": "Website", "status": "novo" },
+              { "id": "lead-007", "entidade_id": "ent-023", "pipeline_id": "pipe-002", "origem": "Indicação", "status": "novo" },
+              { "id": "lead-008", "entidade_id": "ent-024", "pipeline_id": "pipe-002", "origem": "LinkedIn", "status": "qualificado" }
+            ]
+          },
+          "qualificacao_lead": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "lead_id": { "tipo": "UUID", "fk": "lead.id", "descricao": "Liga ao lead" },
+              "score": { "tipo": "INTEGER", "descricao": "Pontuação de qualificação" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "aprovado", "rejeitado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ql-006", "lead_id": "lead-006", "score": 75, "status": "pendente" },
+              { "id": "ql-007", "lead_id": "lead-007", "score": 82, "status": "aprovado" },
+              { "id": "ql-008", "lead_id": "lead-008", "score": 68, "status": "pendente" }
+            ]
+          },
+          "oportunidade": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "cliente_id": { "tipo": "UUID", "fk": "cliente.id", "descricao": "Liga ao cliente" },
+              "etapa_pipeline_id": { "tipo": "UUID", "fk": "etapa_pipeline.id", "descricao": "Liga à etapa do pipeline" },
+              "valor_estimado": { "tipo": "DECIMAL", "descricao": "Valor estimado" },
+              "data_fechamento_prevista": { "tipo": "DATE", "descricao": "Data prevista de fecho" },
+              "status": { "tipo": "ENUM", "valores": ["aberta", "ganha", "perdida"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "oport-005", "cliente_id": "cli-008", "etapa_pipeline_id": "etp-007", "valor_estimado": 50000, "data_fechamento_prevista": "2026-08-15", "status": "aberta" },
+              { "id": "oport-006", "cliente_id": "cli-009", "etapa_pipeline_id": "etp-008", "valor_estimado": 75000, "data_fechamento_prevista": "2026-09-01", "status": "aberta" }
+            ]
+          },
+          "pipeline_crm": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade (empresa)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do pipeline" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "pipe-002", "entidade_id": "emp-002", "nome": "Admissão de Alunos", "descricao": "Pipeline de admissão escolar" }
+            ]
+          },
+          "etapa_pipeline": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pipeline_crm_id": { "tipo": "UUID", "fk": "pipeline_crm.id", "descricao": "Liga ao pipeline" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da etapa" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Posição no pipeline" }
+            },
+            "dados": [
+              { "id": "etp-006", "pipeline_crm_id": "pipe-002", "nome": "Novo", "ordem": 1 },
+              { "id": "etp-007", "pipeline_crm_id": "pipe-002", "nome": "Contacto", "ordem": 2 },
+              { "id": "etp-008", "pipeline_crm_id": "pipe-002", "nome": "Visita", "ordem": 3 },
+              { "id": "etp-009", "pipeline_crm_id": "pipe-002", "nome": "Matrícula", "ordem": 4 },
+              { "id": "etp-010", "pipeline_crm_id": "pipe-002", "nome": "Concluído", "ordem": 5 }
+            ]
+          },
+          "interacao": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (chamada, email, reunião, visita)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "data_hora": { "tipo": "TIMESTAMP", "descricao": "Data e hora" }
+            },
+            "dados": [
+              { "id": "int-006", "entidade_id": "ent-026", "tipo": "chamada", "descricao": "Contacto inicial com aluno", "data_hora": "2026-07-14T10:00:00Z" },
+              { "id": "int-007", "entidade_id": "ent-027", "tipo": "email", "descricao": "Envio de material de matrícula", "data_hora": "2026-07-13T14:00:00Z" },
+              { "id": "int-008", "entidade_id": "ent-028", "tipo": "reuniao", "descricao": "Visita à escola", "data_hora": "2026-07-12T09:00:00Z" }
+            ]
+          }
+        }
+      },
+      "rh": {
+        "tabelas": {
+          "departamento": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do departamento" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "dep-005", "nome": "Direção", "descricao": "Gestão escolar" },
+              { "id": "dep-006", "nome": "Secretaria", "descricao": "Administração" },
+              { "id": "dep-007", "nome": "Professores", "descricao": "Corpo docente" },
+              { "id": "dep-008", "nome": "Financeiro", "descricao": "Gestão financeira" }
+            ]
+          },
+          "cargo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "departamento_id": { "tipo": "UUID", "fk": "departamento.id", "descricao": "Departamento" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do cargo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "crg-012", "departamento_id": "dep-005", "nome": "Diretor", "descricao": "Diretor da escola" },
+              { "id": "crg-013", "departamento_id": "dep-006", "nome": "Secretária", "descricao": "Atendimento e administração" },
+              { "id": "crg-014", "departamento_id": "dep-007", "nome": "Professor", "descricao": "Docente" },
+              { "id": "crg-015", "departamento_id": "dep-008", "nome": "Tesoureiro", "descricao": "Gestão de finanças" }
+            ]
+          },
+          "colaborador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Dados pessoais (liga à entidade)" },
+              "departamento_id": { "tipo": "UUID", "fk": "departamento.id", "descricao": "Departamento" },
+              "cargo_id": { "tipo": "UUID", "fk": "cargo.id", "descricao": "Cargo" },
+              "data_admissao": { "tipo": "DATE", "descricao": "Data de admissão" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo", "ferias"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "col-005", "entidade_id": "ent-022", "departamento_id": "dep-005", "cargo_id": "crg-012", "data_admissao": "2026-01-15", "status": "activo" },
+              { "id": "col-006", "entidade_id": "ent-023", "departamento_id": "dep-006", "cargo_id": "crg-013", "data_admissao": "2026-01-15", "status": "activo" },
+              { "id": "col-007", "entidade_id": "ent-024", "departamento_id": "dep-007", "cargo_id": "crg-014", "data_admissao": "2026-01-15", "status": "activo" },
+              { "id": "col-008", "entidade_id": "ent-025", "departamento_id": "dep-008", "cargo_id": "crg-015", "data_admissao": "2026-01-15", "status": "activo" }
+            ]
+          },
+          "presenca": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data": { "tipo": "DATE", "descricao": "Data do registo" },
+              "hora_entrada": { "tipo": "TIME", "descricao": "Hora de entrada" },
+              "hora_saida": { "tipo": "TIME", "descricao": "Hora de saída" },
+              "status": { "tipo": "ENUM", "valores": ["presente", "ausente", "atrasado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pre-009", "colaborador_id": "col-005", "data": "2026-07-15", "hora_entrada": "08:00", "hora_saida": "17:00", "status": "presente" },
+              { "id": "pre-010", "colaborador_id": "col-006", "data": "2026-07-15", "hora_entrada": "08:15", "hora_saida": "17:00", "status": "presente" },
+              { "id": "pre-011", "colaborador_id": "col-007", "data": "2026-07-15", "hora_entrada": "07:50", "hora_saida": "16:30", "status": "presente" },
+              { "id": "pre-012", "colaborador_id": "col-008", "data": "2026-07-15", "hora_entrada": "08:30", "hora_saida": "17:30", "status": "atrasado" }
+            ]
+          },
+          "ausencia": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (férias, baixa médica, licença, falta)" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim" },
+              "motivo": { "tipo": "TEXT", "descricao": "Motivo" }
+            },
+            "dados": []
+          },
+          "contrato_trabalho": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim (se temporário)" },
+              "tipo_contrato": { "tipo": "VARCHAR", "descricao": "Tipo (efectivo, temporário, estágio)" },
+              "salario": { "tipo": "DECIMAL", "descricao": "Salário base" }
+            },
+            "dados": [
+              { "id": "ct-005", "colaborador_id": "col-005", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 400000 },
+              { "id": "ct-006", "colaborador_id": "col-006", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 280000 },
+              { "id": "ct-007", "colaborador_id": "col-007", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 320000 },
+              { "id": "ct-008", "colaborador_id": "col-008", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 300000 }
+            ]
+          },
+          "avaliacao_desempenho": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data_avaliacao": { "tipo": "DATE", "descricao": "Data da avaliação" },
+              "nota": { "tipo": "DECIMAL", "descricao": "Nota geral" },
+              "comentarios": { "tipo": "TEXT", "descricao": "Observações" }
+            },
+            "dados": [
+              { "id": "av-003", "colaborador_id": "col-005", "data_avaliacao": "2026-06-30", "nota": 4.7, "comentarios": "Excelente liderança" },
+              { "id": "av-004", "colaborador_id": "col-007", "data_avaliacao": "2026-06-30", "nota": 4.0, "comentarios": "Bom desempenho docente" }
+            ]
+          },
+          "beneficio": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do benefício" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "ben-004", "nome": "Seguro de Saúde", "descricao": "Cobertura médica" },
+              { "id": "ben-005", "nome": "Subsídio de Transporte", "descricao": "Ajuda de custo" },
+              { "id": "ben-006", "nome": "Formação", "descricao": "Orçamento para formação" }
+            ]
+          },
+          "atribuicao_beneficio": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "beneficio_id": { "tipo": "UUID", "fk": "beneficio.id", "descricao": "Liga ao benefício" },
+              "data_atribuicao": { "tipo": "DATE", "descricao": "Data de atribuição" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ab-006", "colaborador_id": "col-005", "beneficio_id": "ben-004", "data_atribuicao": "2026-01-15", "status": "activo" },
+              { "id": "ab-007", "colaborador_id": "col-005", "beneficio_id": "ben-005", "data_atribuicao": "2026-01-15", "status": "activo" },
+              { "id": "ab-008", "colaborador_id": "col-007", "beneficio_id": "ben-004", "data_atribuicao": "2026-01-15", "status": "activo" },
+              { "id": "ab-009", "colaborador_id": "col-008", "beneficio_id": "ben-006", "data_atribuicao": "2026-01-15", "status": "activo" }
+            ]
+          }
+        }
+      },
+      "financeiro": {
+        "tabelas": {
+          "conta": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da conta (ex: BTA, Caixa)" },
+              "moeda": { "tipo": "VARCHAR", "descricao": "Moeda (AOA, USD, EUR)" },
+              "saldo_inicial": { "tipo": "DECIMAL", "descricao": "Saldo inicial" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cta-004", "empresa_id": "emp-002", "nome": "Conta Escolar", "moeda": "AOA", "saldo_inicial": 5000000, "status": "activo" },
+              { "id": "cta-005", "empresa_id": "emp-002", "nome": "Caixa", "moeda": "AOA", "saldo_inicial": 200000, "status": "activo" }
+            ]
+          },
+          "categoria_financeira": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da categoria" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (receita, despesa)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cf-006", "empresa_id": "emp-002", "nome": "Propinas", "tipo": "receita", "descricao": "Receita de propinas", "status": "activo" },
+              { "id": "cf-007", "empresa_id": "emp-002", "nome": "Matrículas", "tipo": "receita", "descricao": "Receita de matrículas", "status": "activo" },
+              { "id": "cf-008", "empresa_id": "emp-002", "nome": "Salários", "tipo": "despesa", "descricao": "Salários do pessoal", "status": "activo" },
+              { "id": "cf-009", "empresa_id": "emp-002", "nome": "Material Escolar", "tipo": "despesa", "descricao": "Material escolar", "status": "activo" }
+            ]
+          },
+          "centro_de_custo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do centro de custo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "responsavel_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Responsável (pode ser NULL)" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cc-005", "empresa_id": "emp-002", "nome": "Ensino", "descricao": "Custos de ensino", "responsavel_id": "col-007", "status": "activo" },
+              { "id": "cc-006", "empresa_id": "emp-002", "nome": "Administração", "descricao": "Custos administrativos", "responsavel_id": "col-006", "status": "activo" }
+            ]
+          },
+          "periodo_fiscal": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "ano": { "tipo": "INTEGER", "descricao": "Ano fiscal" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim" },
+              "status": { "tipo": "ENUM", "valores": ["aberto", "fechado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pf-002", "empresa_id": "emp-002", "ano": 2026, "data_inicio": "2026-01-01", "data_fim": "2026-12-31", "status": "aberto" }
+            ]
+          },
+          "lancamento": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "conta_id": { "tipo": "UUID", "fk": "conta.id", "descricao": "Liga à conta" },
+              "categoria_id": { "tipo": "UUID", "fk": "categoria_financeira.id", "descricao": "Liga à categoria financeira" },
+              "centro_custo_id": { "tipo": "UUID", "fk": "centro_de_custo.id", "descricao": "Liga ao centro de custo" },
+              "periodo_fiscal_id": { "tipo": "UUID", "fk": "periodo_fiscal.id", "descricao": "Liga ao período fiscal" },
+              "data": { "tipo": "DATE", "descricao": "Data do lançamento" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (receita, despesa, transferência)" },
+              "valor": { "tipo": "DECIMAL", "descricao": "Valor" },
+              "referencia": { "tipo": "VARCHAR", "descricao": "Referência/documento" }
+            },
+            "dados": [
+              { "id": "lan-006", "conta_id": "cta-004", "categoria_id": "cf-006", "centro_custo_id": "cc-005", "periodo_fiscal_id": "pf-002", "data": "2026-07-01", "descricao": "Propina Carlos Aluno", "tipo": "receita", "valor": 25000, "referencia": "REC-2026-004" },
+              { "id": "lan-007", "conta_id": "cta-004", "categoria_id": "cf-006", "centro_custo_id": "cc-005", "periodo_fiscal_id": "pf-002", "data": "2026-07-01", "descricao": "Propina Mariana Aluna", "tipo": "receita", "valor": 25000, "referencia": "REC-2026-005" },
+              { "id": "lan-008", "conta_id": "cta-004", "categoria_id": "cf-008", "centro_custo_id": "cc-006", "periodo_fiscal_id": "pf-002", "data": "2026-07-05", "descricao": "Salário Diretor", "tipo": "despesa", "valor": 400000, "referencia": "REC-2026-006" }
+            ]
+          }
+        }
+      },
+      "vendas": {
+        "tabelas": {
+          "produto": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do produto" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "preco_venda": { "tipo": "DECIMAL", "descricao": "Preço de venda" },
+              "unidade_medida": { "tipo": "VARCHAR", "descricao": "Unidade (un, kg, lt, m)" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": []
+          },
+          "proposta": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "cliente_id": { "tipo": "UUID", "fk": "cliente.id", "descricao": "Liga ao cliente" },
+              "data": { "tipo": "DATE", "descricao": "Data da proposta" },
+              "valor_total": { "tipo": "DECIMAL", "descricao": "Valor total proposto" },
+              "status": { "tipo": "ENUM", "valores": ["rascunho", "enviada", "aceite", "rejeitada"], "descricao": "Estado" }
+            },
+            "dados": []
+          },
+          "pedido_venda": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "proposta_id": { "tipo": "UUID", "fk": "proposta.id", "descricao": "Liga à proposta (opcional)" },
+              "data": { "tipo": "DATE", "descricao": "Data do pedido" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "confirmado", "entregue", "cancelado"], "descricao": "Estado" }
+            },
+            "dados": []
+          },
+          "item_pedido": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pedido_venda_id": { "tipo": "UUID", "fk": "pedido_venda.id", "descricao": "Liga ao pedido" },
+              "produto_id": { "tipo": "UUID", "fk": "produto.id", "descricao": "Liga ao produto" },
+              "quantidade": { "tipo": "INTEGER", "descricao": "Quantidade" },
+              "preco_unitario": { "tipo": "DECIMAL", "descricao": "Preço unitário" },
+              "desconto": { "tipo": "DECIMAL", "descricao": "Desconto aplicado" },
+              "total": { "tipo": "DECIMAL", "descricao": "Total (qty × preco - desconto)" }
+            },
+            "dados": []
+          },
+          "fatura": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pedido_venda_id": { "tipo": "UUID", "fk": "pedido_venda.id", "descricao": "Liga ao pedido" },
+              "numero": { "tipo": "VARCHAR", "descricao": "Número da fatura" },
+              "data_emissao": { "tipo": "DATE", "descricao": "Data de emissão" },
+              "valor_total": { "tipo": "DECIMAL", "descricao": "Valor da fatura" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "paga", "atrasada"], "descricao": "Estado" }
+            },
+            "dados": []
+          }
+        }
+      },
+      "bi": {
+        "tabelas": {
+          "dashboard": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do dashboard" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "id": "dash-004", "empresa_id": "emp-002", "nome": "Dashboard Escolar", "descricao": "Visão geral da escola", "ativo": true }
+            ]
+          },
+          "indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do indicador" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "formula": { "tipo": "TEXT", "descricao": "Fórmula de cálculo" },
+              "unidade": { "tipo": "VARCHAR", "descricao": "Unidade de medida" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "id": "ind-007", "empresa_id": "emp-002", "nome": "Total de Alunos", "descricao": "Número total de alunos", "formula": "count(alunos)", "unidade": "un", "ativo": true },
+              { "id": "ind-008", "empresa_id": "emp-002", "nome": "Propinas Recebidas", "descricao": "Valor de propinas recebidas", "formula": "sum(propinas_pagas)", "unidade": "AOA", "ativo": true },
+              { "id": "ind-009", "empresa_id": "emp-002", "nome": "Receita Mensal", "descricao": "Receita total do mês", "formula": "sum(receitas_mes)", "unidade": "AOA", "ativo": true },
+              { "id": "ind-010", "empresa_id": "emp-002", "nome": "Professores Activos", "descricao": "Número de professores activos", "formula": "count(professores_activos)", "unidade": "un", "ativo": true }
+            ]
+          },
+          "valor_indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "data_referencia": { "tipo": "DATE", "descricao": "Data de referência" },
+              "valor": { "tipo": "DECIMAL", "descricao": "Valor calculado" }
+            },
+            "dados": [
+              { "id": "vi-007", "indicador_id": "ind-007", "data_referencia": "2026-07-01", "valor": 3 },
+              { "id": "vi-008", "indicador_id": "ind-008", "data_referencia": "2026-07-01", "valor": 50000 },
+              { "id": "vi-009", "indicador_id": "ind-009", "data_referencia": "2026-07-01", "valor": 100000 },
+              { "id": "vi-010", "indicador_id": "ind-010", "data_referencia": "2026-07-01", "valor": 1 }
+            ]
+          },
+          "meta_indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "periodo_inicio": { "tipo": "DATE", "descricao": "Início do período" },
+              "periodo_fim": { "tipo": "DATE", "descricao": "Fim do período" },
+              "valor_meta": { "tipo": "DECIMAL", "descricao": "Valor esperado" }
+            },
+            "dados": [
+              { "id": "mi-007", "indicador_id": "ind-007", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 5 },
+              { "id": "mi-008", "indicador_id": "ind-008", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 75000 },
+              { "id": "mi-009", "indicador_id": "ind-009", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 150000 },
+              { "id": "mi-010", "indicador_id": "ind-010", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 2 }
+            ]
+          },
+          "widget_dashboard": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "dashboard_id": { "tipo": "UUID", "fk": "dashboard.id", "descricao": "Liga ao dashboard" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "tipo_grafico": { "tipo": "VARCHAR", "descricao": "Tipo (gráfico, tabela, contador, mapa)" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Posição no dashboard" },
+              "configuracao": { "tipo": "JSONB", "descricao": "Configurações visuais" }
+            },
+            "dados": [
+              { "id": "wd-005", "dashboard_id": "dash-004", "indicador_id": "ind-007", "tipo_grafico": "contador", "ordem": 1, "configuracao": { "cor": "#3B82F6", "icone": "Users" } },
+              { "id": "wd-006", "dashboard_id": "dash-004", "indicador_id": "ind-008", "tipo_grafico": "contador", "ordem": 2, "configuracao": { "cor": "#10B981", "icone": "Money" } },
+              { "id": "wd-007", "dashboard_id": "dash-004", "indicador_id": "ind-010", "tipo_grafico": "contador", "ordem": 3, "configuracao": { "cor": "#8B5CF6", "icone": "School" } }
+            ]
+          }
+        }
+      }
+    },
+    "relacionamentos": {
+      "descricao": "Mapa completo de relações entre tabelas (conforme ERD)",
+      "fluxos": {
+        "central": "entidade → utilizador, cliente, lead, colaborador, interacao, pedido_venda, conta",
+        "crm": "entidade → lead → qualificacao_lead; entidade → oportunidade → etapa_pipeline → pipeline_crm; entidade → interacao",
+        "vendas": "oportunidade → proposta → pedido_venda → fatura; pedido_venda → item_pedido → produto",
+        "rh": "entidade → colaborador → presenca, ausencia, contrato_trabalho, avaliacao_desempenho, atribuicao_beneficio; departamento → cargo → colaborador",
+        "financeiro": "empresa → conta → lancamento → categoria_financeira, centro_de_custo, periodo_fiscal",
+        "bi": "empresa → indicador → valor_indicador, meta_indicador; empresa → dashboard → widget_dashboard → indicador",
+        "auth": "empresa → modulo → empresa_modulo → empresa; utilizador → perfil → perfil_permissao → permissao"
+      }
+    },
+    "resumo": {
+      "total_tabelas": 34,
+      "total_registos_seed": {
+        "empresa": 1,
+        "modulo": 6,
+        "empresa_modulo": 6,
+        "utilizador": 4,
+        "perfil": 5,
+        "permissao": 18,
+        "perfil_permissao": 18,
+        "entidade": 7,
+        "cliente": 3,
+        "lead": 3,
+        "qualificacao_lead": 3,
+        "oportunidade": 2,
+        "pipeline_crm": 1,
+        "etapa_pipeline": 5,
+        "interacao": 3,
+        "departamento": 4,
+        "cargo": 4,
+        "colaborador": 4,
+        "presenca": 4,
+        "ausencia": 0,
+        "contrato_trabalho": 4,
+        "avaliacao_desempenho": 2,
+        "beneficio": 3,
+        "atribuicao_beneficio": 4,
+        "conta": 2,
+        "categoria_financeira": 4,
+        "centro_de_custo": 2,
+        "periodo_fiscal": 1,
+        "lancamento": 3,
+        "produto": 0,
+        "proposta": 0,
+        "pedido_venda": 0,
+        "item_pedido": 0,
+        "fatura": 0,
+        "dashboard": 1,
+        "indicador": 4,
+        "valor_indicador": 4,
+        "meta_indicador": 4,
+        "widget_dashboard": 3
+      }
+    }
+  },
+  {
+    "sistema": {
+      "nome": "KIAR ERP",
+      "versao": "1.0.0-MVP",
+      "descricao": "Sistema ERP completo para gestão empresarial — módulos configuráveis",
+      "empresa": {
+        "nome": "Barbearia Master",
+        "nif": "5434567890",
+        "setor": "Barbearia",
+        "morada": "Rua da Barbearia, Luanda, Angola",
+        "telefone": "+244 222 987 654",
+        "email": "info@barbeariamaster.ao",
+        "site": "www.barbeariamaster.ao"
+      },
+      "seguranca": {
+        "duploFator": true,
+        "expiracaoSessao": "30 minutos",
+        "politicaPassword": "Mínimo 8 caracteres, maiúsculas, números e símbolos"
+      },
+      "terminologia": {
+        "clientes": "Clientes",
+        "leads": "Potenciais Clientes",
+        "interacoes": "Atendimentos",
+        "colaboradores": "Barbeiros",
+        "departamentos": "Áreas",
+        "cargos": "Cargos",
+        "presencas": "Presenças",
+        "candidaturas": "Candidaturas",
+        "produtos": "Produtos",
+        "propostas": "Propostas",
+        "faturas": "Faturas",
+        "lancamentos": "Lançamentos",
+        "orcamentos": "Orçamentos",
+        "indicadores": "Indicadores",
+        "relatorios": "Relatórios",
+        "utilizadores": "Utilizadores",
+        "permissoes": "Permissões",
+        "modulo_crm": "CRM",
+        "modulo_rh": "Equipa",
+        "modulo_financeiro": "Financeiro",
+        "modulo_vendas": "Serviços",
+        "modulo_bi": "Desempenho",
+        "subtitulo_crm": "Clientes, potenciais clientes e atendimentos.",
+        "subtitulo_rh": "Barbeiros, áreas e presenças.",
+        "subtitulo_financeiro": "Contas, pagamentos e fluxo de caixa.",
+        "subtitulo_vendas": "Produtos, propostas e faturação.",
+        "subtitulo_bi": "Dashboards, relatórios e indicadores de desempenho.",
+        "dashboard_clientes_recentes": "Clientes recentes",
+        "dashboard_modulo_crm": "Módulo CRM",
+        "dashboard_indicadores": "Indicadores de Desempenho",
+        "dashboard_metas": "Metas do trimestre"
+      }
+    },
+    "configuracao_modulos": {
+      "descricao": "Activar/desactivar módulos do sistema. Apenas módulos activos são apresentados na interface.",
+      "modulos": {
+        "core": {
+          "nome": "Core / Administração",
+          "codigo": "CORE",
+          "ativo": true,
+          "obrigatorio": true,
+          "descricao": "Gestão de empresa, módulos, utilizadores e permissões"
+        },
+        "crm": {
+          "nome": "CRM",
+          "codigo": "CRM",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Gestão de clientes, leads, oportunidades, pipeline e interações"
+        },
+        "rh": {
+          "nome": "Recursos Humanos",
+          "codigo": "RH",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Colaboradores, departamentos, cargos, presenças, ausências e avaliações"
+        },
+        "financeiro": {
+          "nome": "Financeiro",
+          "codigo": "FIN",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Contas, lançamentos, categorias, centros de custo e períodos fiscais"
+        },
+        "vendas": {
+          "nome": "Vendas",
+          "codigo": "VEN",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Produtos, propostas, pedidos de venda, itens e facturas"
+        },
+        "bi": {
+          "nome": "Business Intelligence",
+          "codigo": "BI",
+          "ativo": true,
+          "obrigatorio": false,
+          "descricao": "Dashboards, widgets, indicadores, valores e metas"
+        }
+      }
+    },
+    "modulos": {
+      "core": {
+        "tabelas": {
+          "empresa": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da empresa" },
+              "nuit": { "tipo": "VARCHAR", "descricao": "Número de identificação fiscal" },
+              "endereco": { "tipo": "VARCHAR", "descricao": "Endereço" },
+              "telefone": { "tipo": "VARCHAR", "descricao": "Telefone" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email" },
+              "logo": { "tipo": "VARCHAR/TEXT", "descricao": "URL ou path do logo" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              {
+                "id": "emp-003",
+                "nome": "Barbearia Master",
+                "nuit": "5434567890",
+                "endereco": "Rua da Barbearia, Luanda, Angola",
+                "telefone": "+244 222 987 654",
+                "email": "info@barbeariamaster.ao",
+                "logo": null,
+                "data_criacao": "2026-01-15T00:00:00Z",
+                "status": "activo"
+              }
+            ]
+          },
+          "modulo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "codigo": { "tipo": "VARCHAR", "descricao": "Código único (ex: CRM, RH)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do módulo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "icone": { "tipo": "VARCHAR", "descricao": "Ícone do módulo" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Ordem de exibição" }
+            },
+            "dados": [
+              { "id": "mod-001", "codigo": "CORE", "nome": "Core / Administração", "descricao": "Gestão de empresa e sistema", "icone": "Gear", "ordem": 1 },
+              { "id": "mod-002", "codigo": "CRM", "nome": "CRM", "descricao": "Gestão de clientes e leads", "icone": "Handshake", "ordem": 2 },
+              { "id": "mod-003", "codigo": "RH", "nome": "Recursos Humanos", "descricao": "Gestão de pessoal", "icone": "UsersThree", "ordem": 3 },
+              { "id": "mod-004", "codigo": "FIN", "nome": "Financeiro", "descricao": "Gestão financeira", "icone": "Money", "ordem": 4 },
+              { "id": "mod-005", "codigo": "VEN", "nome": "Vendas", "descricao": "Gestão comercial", "icone": "ShoppingCart", "ordem": 5 },
+              { "id": "mod-006", "codigo": "BI", "nome": "Business Intelligence", "descricao": "Análise e relatórios", "icone": "ChartLineUp", "ordem": 6 }
+            ]
+          },
+          "empresa_modulo": {
+            "tipo": "associativa",
+            "colunas": {
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "pk": true, "descricao": "Liga à empresa" },
+              "modulo_id": { "tipo": "UUID", "fk": "modulo.id", "pk": true, "descricao": "Liga ao módulo" },
+              "data_ativacao": { "tipo": "DATE", "descricao": "Data de activação" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "empresa_id": "emp-003", "modulo_id": "mod-001", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-003", "modulo_id": "mod-002", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-003", "modulo_id": "mod-003", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-003", "modulo_id": "mod-004", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-003", "modulo_id": "mod-005", "data_ativacao": "2026-01-15", "ativo": true },
+              { "empresa_id": "emp-003", "modulo_id": "mod-006", "data_ativacao": "2026-01-15", "ativo": true }
+            ]
+          },
+          "utilizador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade (dados pessoais)" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "perfil_id": { "tipo": "UUID", "fk": "perfil.id", "descricao": "Liga ao perfil" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email de login" },
+              "password_hash": { "tipo": "VARCHAR", "descricao": "Hash da password" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" }
+            },
+            "dados": [
+              { "id": "usr-010", "entidade_id": "ent-029", "empresa_id": "emp-003", "perfil_id": "perf-001", "email": "gerente@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-011", "entidade_id": "ent-030", "empresa_id": "emp-003", "perfil_id": "perf-002", "email": "recepcionista@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-012", "entidade_id": "ent-031", "empresa_id": "emp-003", "perfil_id": "perf-003", "email": "barbeiro1@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" }
+            ]
+          },
+          "perfil": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do perfil (ex: Administrador, Gestor)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "perf-001", "nome": "Administrador", "descricao": "Acesso total ao sistema" },
+              { "id": "perf-002", "nome": "Gerente", "descricao": "Gestão da barbearia" },
+              { "id": "perf-003", "nome": "Recepcionista", "descricao": "Agendamento e atendimento" },
+              { "id": "perf-004", "nome": "Barbeiro", "descricao": "Atendimento a clientes" }
+            ]
+          },
+          "permissao": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da permissão" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "modulo": { "tipo": "VARCHAR", "descricao": "Módulo a que se refere" },
+              "acao": { "tipo": "VARCHAR", "descricao": "Acção (criar, ler, editar, eliminar)" }
+            },
+            "dados": [
+              { "id": "perm-001", "nome": "CRM_Criar", "descricao": "Criar registos no CRM", "modulo": "CRM", "acao": "criar" },
+              { "id": "perm-002", "nome": "CRM_Ler", "descricao": "Ler registos no CRM", "modulo": "CRM", "acao": "ler" },
+              { "id": "perm-003", "nome": "CRM_Editar", "descricao": "Editar registos no CRM", "modulo": "CRM", "acao": "editar" },
+              { "id": "perm-004", "nome": "CRM_Eliminar", "descricao": "Eliminar registos no CRM", "modulo": "CRM", "acao": "eliminar" },
+              { "id": "perm-005", "nome": "RH_Criar", "descricao": "Criar registos no RH", "modulo": "RH", "acao": "criar" },
+              { "id": "perm-006", "nome": "RH_Ler", "descricao": "Ler registos no RH", "modulo": "RH", "acao": "ler" },
+              { "id": "perm-007", "nome": "RH_Editar", "descricao": "Editar registos no RH", "modulo": "RH", "acao": "editar" },
+              { "id": "perm-008", "nome": "RH_Eliminar", "descricao": "Eliminar registos no RH", "modulo": "RH", "acao": "eliminar" },
+              { "id": "perm-009", "nome": "FIN_Criar", "descricao": "Criar registos no Financeiro", "modulo": "Financeiro", "acao": "criar" },
+              { "id": "perm-010", "nome": "FIN_Ler", "descricao": "Ler registos no Financeiro", "modulo": "Financeiro", "acao": "ler" },
+              { "id": "perm-011", "nome": "FIN_Editar", "descricao": "Editar registos no Financeiro", "modulo": "Financeiro", "acao": "editar" },
+              { "id": "perm-012", "nome": "FIN_Eliminar", "descricao": "Eliminar registos no Financeiro", "modulo": "Financeiro", "acao": "eliminar" },
+              { "id": "perm-013", "nome": "VEN_Criar", "descricao": "Criar registos em Vendas", "modulo": "Vendas", "acao": "criar" },
+              { "id": "perm-014", "nome": "VEN_Ler", "descricao": "Ler registos em Vendas", "modulo": "Vendas", "acao": "ler" },
+              { "id": "perm-015", "nome": "VEN_Editar", "descricao": "Editar registos em Vendas", "modulo": "Vendas", "acao": "editar" },
+              { "id": "perm-016", "nome": "VEN_Eliminar", "descricao": "Eliminar registos em Vendas", "modulo": "Vendas", "acao": "eliminar" },
+              { "id": "perm-017", "nome": "BI_Ler", "descricao": "Ler relatórios e indicadores", "modulo": "BI", "acao": "ler" },
+              { "id": "perm-018", "nome": "BI_Criar", "descricao": "Criar relatórios e indicadores", "modulo": "BI", "acao": "criar" }
+            ]
+          },
+          "perfil_permissao": {
+            "tipo": "associativa",
+            "colunas": {
+              "perfil_id": { "tipo": "UUID", "fk": "perfil.id", "pk": true, "descricao": "Liga ao perfil" },
+              "permissao_id": { "tipo": "UUID", "fk": "permissao.id", "pk": true, "descricao": "Liga à permissão" }
+            },
+            "dados": [
+              { "perfil_id": "perf-001", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-004" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-007" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-008" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-012" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-015" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-016" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-001", "permissao_id": "perm-018" }
+            ]
+          }
+        }
+      },
+      "crm": {
+        "tabelas": {
+          "entidade": {
+            "descricao": "Tabela central — representa qualquer pessoa ou organização. Liga-se a 15+ tabelas.",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (pessoa, empresa)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome completo ou razão social" },
+              "email": { "tipo": "VARCHAR", "descricao": "Email principal" },
+              "telefone": { "tipo": "VARCHAR", "descricao": "Telefone" },
+              "nif": { "tipo": "VARCHAR", "descricao": "Número de identificação fiscal" },
+              "endereco": { "tipo": "VARCHAR", "descricao": "Endereço" },
+              "data_criacao": { "tipo": "TIMESTAMP", "descricao": "Data de criação" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ent-029", "tipo": "pessoa", "nome": "Carlos Gerente", "email": "gerente@barbeariamaster.ao", "telefone": "+244 912 345 678", "nif": "5434567891", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-030", "tipo": "pessoa", "nome": "Ana Recepcionista", "email": "recepcionista@barbeariamaster.ao", "telefone": "+244 923 456 789", "nif": "5434567892", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-031", "tipo": "pessoa", "nome": "João Barbeiro", "email": "barbeiro1@barbeariamaster.ao", "telefone": "+244 934 567 890", "nif": "5434567893", "endereco": "Luanda", "data_criacao": "2026-01-15T00:00:00Z", "status": "activo" },
+              { "id": "ent-032", "tipo": "pessoa", "nome": "Pedro Cliente", "email": "pedro.cliente@gmail.com", "telefone": "+244 945 678 901", "nif": "5434567894", "endereco": "Luanda", "data_criacao": "2026-01-20T00:00:00Z", "status": "activo" },
+              { "id": "ent-033", "tipo": "pessoa", "nome": "Maria Cliente", "email": "maria.cliente@gmail.com", "telefone": "+244 956 789 012", "nif": "5434567895", "endereco": "Luanda", "data_criacao": "2026-02-01T00:00:00Z", "status": "activo" },
+              { "id": "ent-034", "tipo": "pessoa", "nome": "José Cliente", "email": "jose.cliente@gmail.com", "telefone": "+244 967 890 123", "nif": "5434567896", "endereco": "Luanda", "data_criacao": "2026-02-15T00:00:00Z", "status": "activo" }
+            ]
+          },
+          "cliente": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à tabela entidade" },
+              "data_registro": { "tipo": "DATE", "descricao": "Data de registo" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cli-011", "entidade_id": "ent-032", "data_registro": "2026-01-20", "status": "activo" },
+              { "id": "cli-012", "entidade_id": "ent-033", "data_registro": "2026-02-01", "status": "activo" },
+              { "id": "cli-013", "entidade_id": "ent-034", "data_registro": "2026-02-15", "status": "activo" }
+            ]
+          },
+          "lead": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à tabela entidade" },
+              "pipeline_id": { "tipo": "UUID", "fk": "pipeline_crm.id", "descricao": "Liga ao pipeline" },
+              "origem": { "tipo": "VARCHAR", "descricao": "De onde veio o lead" },
+              "status": { "tipo": "ENUM", "valores": ["novo", "qualificado", "convertido", "perdido"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "lead-009", "entidade_id": "ent-032", "pipeline_id": "pipe-003", "origem": "Website", "status": "novo" },
+              { "id": "lead-010", "entidade_id": "ent-033", "pipeline_id": "pipe-003", "origem": "Indicação", "status": "qualificado" },
+              { "id": "lead-011", "entidade_id": "ent-034", "pipeline_id": "pipe-003", "origem": "Facebook", "status": "novo" }
+            ]
+          },
+          "qualificacao_lead": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "lead_id": { "tipo": "UUID", "fk": "lead.id", "descricao": "Liga ao lead" },
+              "score": { "tipo": "INTEGER", "descricao": "Pontuação de qualificação" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "aprovado", "rejeitado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ql-009", "lead_id": "lead-009", "score": 70, "status": "pendente" },
+              { "id": "ql-010", "lead_id": "lead-010", "score": 85, "status": "aprovado" },
+              { "id": "ql-011", "lead_id": "lead-011", "score": 60, "status": "pendente" }
+            ]
+          },
+          "oportunidade": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "cliente_id": { "tipo": "UUID", "fk": "cliente.id", "descricao": "Liga ao cliente" },
+              "etapa_pipeline_id": { "tipo": "UUID", "fk": "etapa_pipeline.id", "descricao": "Liga à etapa do pipeline" },
+              "valor_estimado": { "tipo": "DECIMAL", "descricao": "Valor estimado" },
+              "data_fechamento_prevista": { "tipo": "DATE", "descricao": "Data prevista de fecho" },
+              "status": { "tipo": "ENUM", "valores": ["aberta", "ganha", "perdida"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "oport-007", "cliente_id": "cli-011", "etapa_pipeline_id": "etp-012", "valor_estimado": 1500, "data_fechamento_prevista": "2026-08-15", "status": "aberta" },
+              { "id": "oport-008", "cliente_id": "cli-013", "etapa_pipeline_id": "etp-013", "valor_estimado": 2500, "data_fechamento_prevista": "2026-09-01", "status": "aberta" }
+            ]
+          },
+          "pipeline_crm": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade (empresa)" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do pipeline" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "pipe-003", "entidade_id": "emp-003", "nome": "Clientes", "descricao": "Pipeline de clientes" }
+            ]
+          },
+          "etapa_pipeline": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pipeline_crm_id": { "tipo": "UUID", "fk": "pipeline_crm.id", "descricao": "Liga ao pipeline" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da etapa" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Posição no pipeline" }
+            },
+            "dados": [
+              { "id": "etp-011", "pipeline_crm_id": "pipe-003", "nome": "Novo", "ordem": 1 },
+              { "id": "etp-012", "pipeline_crm_id": "pipe-003", "nome": "Agendado", "ordem": 2 },
+              { "id": "etp-013", "pipeline_crm_id": "pipe-003", "nome": "Em Atendimento", "ordem": 3 },
+              { "id": "etp-014", "pipeline_crm_id": "pipe-003", "nome": "Finalizado", "ordem": 4 },
+              { "id": "etp-015", "pipeline_crm_id": "pipe-003", "nome": "Fidelizado", "ordem": 5 }
+            ]
+          },
+          "interacao": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Liga à entidade" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (chamada, email, reunião, visita)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "data_hora": { "tipo": "TIMESTAMP", "descricao": "Data e hora" }
+            },
+            "dados": [
+              { "id": "int-009", "entidade_id": "ent-032", "tipo": "chamada", "descricao": "Confirmação de agendamento", "data_hora": "2026-07-14T10:00:00Z" },
+              { "id": "int-010", "entidade_id": "ent-033", "tipo": "email", "descricao": "Envio de boas-vindas", "data_hora": "2026-07-13T14:00:00Z" },
+              { "id": "int-011", "entidade_id": "ent-034", "tipo": "reuniao", "descricao": "Consulta presencial", "data_hora": "2026-07-12T09:00:00Z" }
+            ]
+          }
+        }
+      },
+      "rh": {
+        "tabelas": {
+          "departamento": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do departamento" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "dep-009", "nome": "Recepção", "descricao": "Atendimento ao cliente" },
+              { "id": "dep-010", "nome": "Atendimento", "descricao": "Serviços de barbearia" }
+            ]
+          },
+          "cargo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "departamento_id": { "tipo": "UUID", "fk": "departamento.id", "descricao": "Departamento" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do cargo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "crg-016", "departamento_id": "dep-009", "nome": "Gerente", "descricao": "Gestão da barbearia" },
+              { "id": "crg-017", "departamento_id": "dep-009", "nome": "Recepcionista", "descricao": "Atendimento e agendamento" },
+              { "id": "crg-018", "departamento_id": "dep-010", "nome": "Barbeiro", "descricao": "Corte e serviços" }
+            ]
+          },
+          "colaborador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "entidade_id": { "tipo": "UUID", "fk": "entidade.id", "descricao": "Dados pessoais (liga à entidade)" },
+              "departamento_id": { "tipo": "UUID", "fk": "departamento.id", "descricao": "Departamento" },
+              "cargo_id": { "tipo": "UUID", "fk": "cargo.id", "descricao": "Cargo" },
+              "data_admissao": { "tipo": "DATE", "descricao": "Data de admissão" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo", "ferias"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "col-009", "entidade_id": "ent-029", "departamento_id": "dep-009", "cargo_id": "crg-016", "data_admissao": "2026-01-15", "status": "activo" },
+              { "id": "col-010", "entidade_id": "ent-030", "departamento_id": "dep-009", "cargo_id": "crg-017", "data_admissao": "2026-01-15", "status": "activo" },
+              { "id": "col-011", "entidade_id": "ent-031", "departamento_id": "dep-010", "cargo_id": "crg-018", "data_admissao": "2026-01-15", "status": "activo" }
+            ]
+          },
+          "presenca": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data": { "tipo": "DATE", "descricao": "Data do registo" },
+              "hora_entrada": { "tipo": "TIME", "descricao": "Hora de entrada" },
+              "hora_saida": { "tipo": "TIME", "descricao": "Hora de saída" },
+              "status": { "tipo": "ENUM", "valores": ["presente", "ausente", "atrasado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pre-013", "colaborador_id": "col-009", "data": "2026-07-15", "hora_entrada": "09:00", "hora_saida": "18:00", "status": "presente" },
+              { "id": "pre-014", "colaborador_id": "col-010", "data": "2026-07-15", "hora_entrada": "09:15", "hora_saida": "18:00", "status": "presente" },
+              { "id": "pre-015", "colaborador_id": "col-011", "data": "2026-07-15", "hora_entrada": "08:50", "hora_saida": "18:00", "status": "presente" }
+            ]
+          },
+          "ausencia": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (férias, baixa médica, licença, falta)" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim" },
+              "motivo": { "tipo": "TEXT", "descricao": "Motivo" }
+            },
+            "dados": []
+          },
+          "contrato_trabalho": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim (se temporário)" },
+              "tipo_contrato": { "tipo": "VARCHAR", "descricao": "Tipo (efectivo, temporário, estágio)" },
+              "salario": { "tipo": "DECIMAL", "descricao": "Salário base" }
+            },
+            "dados": [
+              { "id": "ct-009", "colaborador_id": "col-009", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 350000 },
+              { "id": "ct-010", "colaborador_id": "col-010", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 250000 },
+              { "id": "ct-011", "colaborador_id": "col-011", "data_inicio": "2026-01-15", "data_fim": null, "tipo_contrato": "efectivo", "salario": 280000 }
+            ]
+          },
+          "avaliacao_desempenho": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "data_avaliacao": { "tipo": "DATE", "descricao": "Data da avaliação" },
+              "nota": { "tipo": "DECIMAL", "descricao": "Nota geral" },
+              "comentarios": { "tipo": "TEXT", "descricao": "Observações" }
+            },
+            "dados": [
+              { "id": "av-005", "colaborador_id": "col-011", "data_avaliacao": "2026-06-30", "nota": 4.8, "comentarios": "Excelente técnica de corte" }
+            ]
+          },
+          "beneficio": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do benefício" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" }
+            },
+            "dados": [
+              { "id": "ben-007", "nome": "Seguro de Saúde", "descricao": "Cobertura médica" },
+              { "id": "ben-008", "nome": "Comissão", "descricao": "Comissão por serviço" }
+            ]
+          },
+          "atribuicao_beneficio": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "colaborador_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Liga ao colaborador" },
+              "beneficio_id": { "tipo": "UUID", "fk": "beneficio.id", "descricao": "Liga ao benefício" },
+              "data_atribuicao": { "tipo": "DATE", "descricao": "Data de atribuição" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "ab-010", "colaborador_id": "col-009", "beneficio_id": "ben-007", "data_atribuicao": "2026-01-15", "status": "activo" },
+              { "id": "ab-011", "colaborador_id": "col-011", "beneficio_id": "ben-007", "data_atribuicao": "2026-01-15", "status": "activo" },
+              { "id": "ab-012", "colaborador_id": "col-011", "beneficio_id": "ben-008", "data_atribuicao": "2026-01-15", "status": "activo" }
+            ]
+          }
+        }
+      },
+      "financeiro": {
+        "tabelas": {
+          "conta": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da conta (ex: BTA, Caixa)" },
+              "moeda": { "tipo": "VARCHAR", "descricao": "Moeda (AOA, USD, EUR)" },
+              "saldo_inicial": { "tipo": "DECIMAL", "descricao": "Saldo inicial" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cta-006", "empresa_id": "emp-003", "nome": "Conta Principal", "moeda": "AOA", "saldo_inicial": 1000000, "status": "activo" },
+              { "id": "cta-007", "empresa_id": "emp-003", "nome": "Caixa", "moeda": "AOA", "saldo_inicial": 100000, "status": "activo" }
+            ]
+          },
+          "categoria_financeira": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome da categoria" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (receita, despesa)" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cf-010", "empresa_id": "emp-003", "nome": "Serviços", "tipo": "receita", "descricao": "Receita de serviços", "status": "activo" },
+              { "id": "cf-011", "empresa_id": "emp-003", "nome": "Produtos", "tipo": "receita", "descricao": "Receita de produtos", "status": "activo" },
+              { "id": "cf-012", "empresa_id": "emp-003", "nome": "Comissões", "tipo": "despesa", "descricao": "Comissões pagas", "status": "activo" },
+              { "id": "cf-013", "empresa_id": "emp-003", "nome": "Despesas Gerais", "tipo": "despesa", "descricao": "Despesas gerais", "status": "activo" }
+            ]
+          },
+          "centro_de_custo": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do centro de custo" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "responsavel_id": { "tipo": "UUID", "fk": "colaborador.id", "descricao": "Responsável (pode ser NULL)" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "cc-007", "empresa_id": "emp-003", "nome": "Loja", "descricao": "Custos da loja", "responsavel_id": "col-009", "status": "activo" }
+            ]
+          },
+          "periodo_fiscal": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "ano": { "tipo": "INTEGER", "descricao": "Ano fiscal" },
+              "data_inicio": { "tipo": "DATE", "descricao": "Data de início" },
+              "data_fim": { "tipo": "DATE", "descricao": "Data de fim" },
+              "status": { "tipo": "ENUM", "valores": ["aberto", "fechado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pf-003", "empresa_id": "emp-003", "ano": 2026, "data_inicio": "2026-01-01", "data_fim": "2026-12-31", "status": "aberto" }
+            ]
+          },
+          "lancamento": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "conta_id": { "tipo": "UUID", "fk": "conta.id", "descricao": "Liga à conta" },
+              "categoria_id": { "tipo": "UUID", "fk": "categoria_financeira.id", "descricao": "Liga à categoria financeira" },
+              "centro_custo_id": { "tipo": "UUID", "fk": "centro_de_custo.id", "descricao": "Liga ao centro de custo" },
+              "periodo_fiscal_id": { "tipo": "UUID", "fk": "periodo_fiscal.id", "descricao": "Liga ao período fiscal" },
+              "data": { "tipo": "DATE", "descricao": "Data do lançamento" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "tipo": { "tipo": "VARCHAR", "descricao": "Tipo (receita, despesa, transferência)" },
+              "valor": { "tipo": "DECIMAL", "descricao": "Valor" },
+              "referencia": { "tipo": "VARCHAR", "descricao": "Referência/documento" }
+            },
+            "dados": [
+              { "id": "lan-009", "conta_id": "cta-006", "categoria_id": "cf-010", "centro_custo_id": "cc-007", "periodo_fiscal_id": "pf-003", "data": "2026-07-01", "descricao": "Serviço de corte - Pedro", "tipo": "receita", "valor": 1500, "referencia": "REC-2026-007" },
+              { "id": "lan-010", "conta_id": "cta-006", "categoria_id": "cf-012", "centro_custo_id": "cc-007", "periodo_fiscal_id": "pf-003", "data": "2026-07-05", "descricao": "Comissão barbeiro", "tipo": "despesa", "valor": 300, "referencia": "REC-2026-008" }
+            ]
+          }
+        }
+      },
+      "vendas": {
+        "tabelas": {
+          "produto": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do produto" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "preco_venda": { "tipo": "DECIMAL", "descricao": "Preço de venda" },
+              "unidade_medida": { "tipo": "VARCHAR", "descricao": "Unidade (un, kg, lt, m)" },
+              "status": { "tipo": "ENUM", "valores": ["activo", "inactivo"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "prod-006", "empresa_id": "emp-003", "nome": "Corte de Cabelo", "descricao": "Corte de cabelo masculino", "preco_venda": 1000, "unidade_medida": "un", "status": "activo" },
+              { "id": "prod-007", "empresa_id": "emp-003", "nome": "Barba", "descricao": "Aparação de barba", "preco_venda": 800, "unidade_medida": "un", "status": "activo" },
+              { "id": "prod-008", "empresa_id": "emp-003", "nome": "Combo Corte + Barba", "descricao": "Pacote corte e barba", "preco_venda": 1500, "unidade_medida": "un", "status": "activo" }
+            ]
+          },
+          "proposta": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "cliente_id": { "tipo": "UUID", "fk": "cliente.id", "descricao": "Liga ao cliente" },
+              "data": { "tipo": "DATE", "descricao": "Data da proposta" },
+              "valor_total": { "tipo": "DECIMAL", "descricao": "Valor total proposto" },
+              "status": { "tipo": "ENUM", "valores": ["rascunho", "enviada", "aceite", "rejeitada"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "prop-006", "cliente_id": "cli-011", "data": "2026-07-10", "valor_total": 1500, "status": "aceite" },
+              { "id": "prop-007", "cliente_id": "cli-012", "data": "2026-07-12", "valor_total": 1000, "status": "enviada" }
+            ]
+          },
+          "pedido_venda": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "proposta_id": { "tipo": "UUID", "fk": "proposta.id", "descricao": "Liga à proposta (opcional)" },
+              "data": { "tipo": "DATE", "descricao": "Data do pedido" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "confirmado", "entregue", "cancelado"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "pv-004", "proposta_id": "prop-006", "data": "2026-07-10", "status": "confirmado" },
+              { "id": "pv-005", "proposta_id": "prop-007", "data": "2026-07-12", "status": "pendente" }
+            ]
+          },
+          "item_pedido": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pedido_venda_id": { "tipo": "UUID", "fk": "pedido_venda.id", "descricao": "Liga ao pedido" },
+              "produto_id": { "tipo": "UUID", "fk": "produto.id", "descricao": "Liga ao produto" },
+              "quantidade": { "tipo": "INTEGER", "descricao": "Quantidade" },
+              "preco_unitario": { "tipo": "DECIMAL", "descricao": "Preço unitário" },
+              "desconto": { "tipo": "DECIMAL", "descricao": "Desconto aplicado" },
+              "total": { "tipo": "DECIMAL", "descricao": "Total (qty × preco - desconto)" }
+            },
+            "dados": [
+              { "id": "ip-007", "pedido_venda_id": "pv-004", "produto_id": "prod-008", "quantidade": 1, "preco_unitario": 1500, "desconto": 0, "total": 1500 },
+              { "id": "ip-008", "pedido_venda_id": "pv-005", "produto_id": "prod-006", "quantidade": 1, "preco_unitario": 1000, "desconto": 0, "total": 1000 }
+            ]
+          },
+          "fatura": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "pedido_venda_id": { "tipo": "UUID", "fk": "pedido_venda.id", "descricao": "Liga ao pedido" },
+              "numero": { "tipo": "VARCHAR", "descricao": "Número da fatura" },
+              "data_emissao": { "tipo": "DATE", "descricao": "Data de emissão" },
+              "valor_total": { "tipo": "DECIMAL", "descricao": "Valor da fatura" },
+              "status": { "tipo": "ENUM", "valores": ["pendente", "paga", "atrasada"], "descricao": "Estado" }
+            },
+            "dados": [
+              { "id": "fat-004", "pedido_venda_id": "pv-004", "numero": "FT 2026/107", "data_emissao": "2026-07-10", "valor_total": 1500, "status": "paga" }
+            ]
+          }
+        }
+      },
+      "bi": {
+        "tabelas": {
+          "dashboard": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do dashboard" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "id": "dash-005", "empresa_id": "emp-003", "nome": "Dashboard Barbearia", "descricao": "Visão geral da barbearia", "ativo": true }
+            ]
+          },
+          "indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "empresa_id": { "tipo": "UUID", "fk": "empresa.id", "descricao": "Liga à empresa" },
+              "nome": { "tipo": "VARCHAR", "descricao": "Nome do indicador" },
+              "descricao": { "tipo": "TEXT", "descricao": "Descrição" },
+              "formula": { "tipo": "TEXT", "descricao": "Fórmula de cálculo" },
+              "unidade": { "tipo": "VARCHAR", "descricao": "Unidade de medida" },
+              "ativo": { "tipo": "BOOLEAN", "descricao": "Se está activo" }
+            },
+            "dados": [
+              { "id": "ind-011", "empresa_id": "emp-003", "nome": "Clientes Hoje", "descricao": "Número de clientes atendidos hoje", "formula": "count(clientes_hoje)", "unidade": "un", "ativo": true },
+              { "id": "ind-012", "empresa_id": "emp-003", "nome": "Receita Diária", "descricao": "Receita do dia", "formula": "sum(receitas_dia)", "unidade": "AOA", "ativo": true },
+              { "id": "ind-013", "empresa_id": "emp-003", "nome": "Serviços Mais Vendidos", "descricao": "Top de serviços", "formula": "top_servicos", "unidade": "un", "ativo": true },
+              { "id": "ind-014", "empresa_id": "emp-003", "nome": "Comissões", "descricao": "Total de comissões pagas", "formula": "sum(comissoes)", "unidade": "AOA", "ativo": true }
+            ]
+          },
+          "valor_indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "data_referencia": { "tipo": "DATE", "descricao": "Data de referência" },
+              "valor": { "tipo": "DECIMAL", "descricao": "Valor calculado" }
+            },
+            "dados": [
+              { "id": "vi-011", "indicador_id": "ind-011", "data_referencia": "2026-07-01", "valor": 5 },
+              { "id": "vi-012", "indicador_id": "ind-012", "data_referencia": "2026-07-01", "valor": 25000 },
+              { "id": "vi-013", "indicador_id": "ind-014", "data_referencia": "2026-07-01", "valor": 5000 }
+            ]
+          },
+          "meta_indicador": {
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "periodo_inicio": { "tipo": "DATE", "descricao": "Início do período" },
+              "periodo_fim": { "tipo": "DATE", "descricao": "Fim do período" },
+              "valor_meta": { "tipo": "DECIMAL", "descricao": "Valor esperado" }
+            },
+            "dados": [
+              { "id": "mi-011", "indicador_id": "ind-011", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 30 },
+              { "id": "mi-012", "indicador_id": "ind-012", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 100000 },
+              { "id": "mi-013", "indicador_id": "ind-014", "periodo_inicio": "2026-07-01", "periodo_fim": "2026-07-31", "valor_meta": 20000 }
+            ]
+          },
+          "widget_dashboard": {
+            "tipo": "associativa",
+            "colunas": {
+              "id": { "tipo": "UUID", "pk": true, "descricao": "Identificador único" },
+              "dashboard_id": { "tipo": "UUID", "fk": "dashboard.id", "descricao": "Liga ao dashboard" },
+              "indicador_id": { "tipo": "UUID", "fk": "indicador.id", "descricao": "Liga ao indicador" },
+              "tipo_grafico": { "tipo": "VARCHAR", "descricao": "Tipo (gráfico, tabela, contador, mapa)" },
+              "ordem": { "tipo": "INTEGER", "descricao": "Posição no dashboard" },
+              "configuracao": { "tipo": "JSONB", "descricao": "Configurações visuais" }
+            },
+            "dados": [
+              { "id": "wd-008", "dashboard_id": "dash-005", "indicador_id": "ind-011", "tipo_grafico": "contador", "ordem": 1, "configuracao": { "cor": "#3B82F6", "icone": "Users" } },
+              { "id": "wd-009", "dashboard_id": "dash-005", "indicador_id": "ind-012", "tipo_grafico": "contador", "ordem": 2, "configuracao": { "cor": "#10B981", "icone": "Money" } },
+              { "id": "wd-010", "dashboard_id": "dash-005", "indicador_id": "ind-014", "tipo_grafico": "contador", "ordem": 3, "configuracao": { "cor": "#F59E0B", "icone": "Percent" } }
+            ]
+          }
+        }
+      }
+    },
+    "relacionamentos": {
+      "descricao": "Mapa completo de relações entre tabelas (conforme ERD)",
+      "fluxos": {
+        "central": "entidade → utilizador, cliente, lead, colaborador, interacao, pedido_venda, conta",
+        "crm": "entidade → lead → qualificacao_lead; entidade → oportunidade → etapa_pipeline → pipeline_crm; entidade → interacao",
+        "vendas": "oportunidade → proposta → pedido_venda → fatura; pedido_venda → item_pedido → produto",
+        "rh": "entidade → colaborador → presenca, ausencia, contrato_trabalho, avaliacao_desempenho, atribuicao_beneficio; departamento → cargo → colaborador",
+        "financeiro": "empresa → conta → lancamento → categoria_financeira, centro_de_custo, periodo_fiscal",
+        "bi": "empresa → indicador → valor_indicador, meta_indicador; empresa → dashboard → widget_dashboard → indicador",
+        "auth": "empresa → modulo → empresa_modulo → empresa; utilizador → perfil → perfil_permissao → permissao"
+      }
+    },
+    "resumo": {
+      "total_tabelas": 34,
+      "total_registos_seed": {
+        "empresa": 1,
+        "modulo": 6,
+        "empresa_modulo": 6,
+        "utilizador": 3,
+        "perfil": 4,
+        "permissao": 18,
+        "perfil_permissao": 18,
+        "entidade": 6,
+        "cliente": 3,
+        "lead": 3,
+        "qualificacao_lead": 3,
+        "oportunidade": 2,
+        "pipeline_crm": 1,
+        "etapa_pipeline": 5,
+        "interacao": 3,
+        "departamento": 2,
+        "cargo": 3,
+        "colaborador": 3,
+        "presenca": 3,
+        "ausencia": 0,
+        "contrato_trabalho": 3,
+        "avaliacao_desempenho": 1,
+        "beneficio": 2,
+        "atribuicao_beneficio": 3,
+        "conta": 2,
+        "categoria_financeira": 4,
+        "centro_de_custo": 1,
+        "periodo_fiscal": 1,
+        "lancamento": 2,
+        "produto": 3,
+        "proposta": 2,
+        "pedido_venda": 2,
+        "item_pedido": 2,
+        "fatura": 1,
+        "dashboard": 1,
+        "indicador": 4,
+        "valor_indicador": 3,
+        "meta_indicador": 3,
+        "widget_dashboard": 3
+      }
+    }
+  }
+]

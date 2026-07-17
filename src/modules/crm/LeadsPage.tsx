@@ -6,6 +6,7 @@ import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
 import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
+import { useTerminologia } from '../../hooks/useTerminologia'
 import { crmService, type Lead, type LeadInput } from './crmService'
 import LeadFormModal from './LeadFormModal'
 
@@ -24,6 +25,7 @@ function ScoreBar({ score }: { score: number }) {
 
 /** Pipeline de leads com etapas personalizáveis, score de qualificação e gestão completa. */
 export default function LeadsPage() {
+  const { t } = useTerminologia()
   const { items, create, update, remove } = useEntityCrud<Lead, LeadInput>(crmService.leads)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Lead | null>(null)
@@ -41,11 +43,13 @@ export default function LeadsPage() {
   const handleSubmit = (input: LeadInput) => (editing ? update(editing.id, input) : create(input))
 
   const handleDelete = (lead: Lead) => {
-    if (window.confirm(`Remover o lead "${lead.name}"?`)) remove(lead.id)
+    if (window.confirm(`Remover o ${t('leads').toLowerCase()} "${lead.name}"?`)) remove(lead.id)
   }
 
+  const leadLabel = t('leads').toLowerCase().replace(/s$/, '')
+
   const columns: DataTableColumn<Lead>[] = [
-    { key: 'name', label: 'Lead' },
+    { key: 'name', label: t('leads') },
     { key: 'source', label: 'Origem' },
     { key: 'owner', label: 'Responsável' },
     { key: 'score', label: 'Qualificação', render: (row) => <ScoreBar score={row.score} /> },
@@ -55,15 +59,15 @@ export default function LeadsPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-slate-blue">{items.length} leads em pipeline</p>
+        <p className="text-sm text-slate-blue">{items.length} {t('leads').toLowerCase()} em pipeline</p>
         <Button icon={Plus} onClick={openCreate}>
-          Novo lead
+          Novo {leadLabel}
         </Button>
       </div>
       <DataTable
         columns={columns}
         rows={items}
-        emptyMessage="Sem leads registados."
+        emptyMessage={`Sem ${t('leads').toLowerCase()} registados.`}
         renderActions={(row) => <RowActions onEdit={() => openEdit(row)} onDelete={() => handleDelete(row)} />}
       />
       <LeadFormModal open={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleSubmit} initialValue={editing} />

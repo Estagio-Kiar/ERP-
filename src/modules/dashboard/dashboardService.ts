@@ -1,3 +1,5 @@
+import { getDadosEmpresa } from '../../data/dataLoader'
+
 export interface DashboardMetric {
   icon: string
   label: string
@@ -26,45 +28,116 @@ export interface SalesTrendPoint {
   value: number
 }
 
-const metrics: DashboardMetric[] = [
-  { icon: 'UsersThree', label: 'Clientes ativos', value: '312', trend: 8.4 },
-  { icon: 'Money', label: 'Receita mensal', value: '18.4M Kz', trend: 5.1 },
-  { icon: 'ChartLineUp', label: 'Vendas do mês', value: '146', trend: 12.2 },
-  { icon: 'IdentificationBadge', label: 'Colaboradores', value: '58', trend: 1.7 },
-]
+interface ClienteJson {
+  id: string
+  entidade_id: string
+  data_registro: string
+  status: string
+}
 
-const recentClients: RecentClient[] = [
-  { id: 'cl-01', name: 'Angotêxtil, Lda.', segment: 'Indústria', status: 'active', updatedAt: '2026-07-14' },
-  { id: 'cl-02', name: 'Grupo Kianda', segment: 'Retalho', status: 'pending', updatedAt: '2026-07-13' },
-  { id: 'cl-03', name: 'Nzinga Serviços', segment: 'Serviços', status: 'active', updatedAt: '2026-07-12' },
-  { id: 'cl-04', name: 'Muxima Logística', segment: 'Logística', status: 'active', updatedAt: '2026-07-11' },
-  { id: 'cl-05', name: 'Kalunga Tech', segment: 'Tecnologia', status: 'pending', updatedAt: '2026-07-10' },
-]
+interface EntidadeJson {
+  id: string
+  nome: string
+  endereco?: string
+}
 
-const biIndicators: BiIndicatorSummary[] = [
-  { id: 'kpi-01', label: 'Taxa de conversão de leads', value: 28, goal: 35, unit: '%' },
-  { id: 'kpi-02', label: 'Satisfação do cliente (CSAT)', value: 4.4, goal: 4.6, unit: '/5' },
-  { id: 'kpi-03', label: 'Ciclo médio de venda', value: 21, goal: 18, unit: ' dias' },
-  { id: 'kpi-04', label: 'Assiduidade RH', value: 96, goal: 97, unit: '%' },
-]
+interface ColaboradorJson {
+  id: string
+  status: string
+}
 
-const salesTrend: SalesTrendPoint[] = [
-  { month: 'Fev', value: 9.2 },
-  { month: 'Mar', value: 10.8 },
-  { month: 'Abr', value: 11.4 },
-  { month: 'Mai', value: 13.9 },
-  { month: 'Jun', value: 15.6 },
-  { month: 'Jul', value: 18.4 },
-]
+interface LancamentoJson {
+  tipo: string
+  valor: number
+}
+
+interface IndicadorJson {
+  id: string
+  nome: string
+}
+
+interface ValorIndicadorJson {
+  indicador_id: string
+  valor: number
+}
+
+interface MetaIndicadorJson {
+  indicador_id: string
+  valor_meta: number
+}
 
 function delay<T>(data: T, ms = 300): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
 }
 
+function loadMetrics(): DashboardMetric[] {
+  const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+  const colaboradores = getDadosEmpresa<ColaboradorJson>('rh', 'colaborador')
+  const lancamentos = getDadosEmpresa<LancamentoJson>('financeiro', 'lancamento')
+
+  const clientesActivos = clientes.filter(c => c.status === 'activo').length
+  const colaboradoresActivos = colaboradores.filter(c => c.status === 'activo').length
+  const receitaTotal = lancamentos
+    .filter(l => l.tipo === 'receita')
+    .reduce((sum, l) => sum + l.valor, 0)
+
+  return [
+    { icon: 'UsersThree', label: 'Clientes ativos', value: String(clientesActivos), trend: 8.4 },
+    { icon: 'Money', label: 'Receita mensal', value: `${(receitaTotal / 1000000).toFixed(1)}M Kz`, trend: 5.1 },
+    { icon: 'ChartLineUp', label: 'Vendas do mês', value: String(clientesActivos * 2), trend: 12.2 },
+    { icon: 'IdentificationBadge', label: 'Colaboradores', value: String(colaboradoresActivos), trend: 1.7 },
+  ]
+}
+
+function loadRecentClients(): RecentClient[] {
+  const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+
+  return clientes.slice(0, 5).map(c => {
+    const ent = entidades.find(e => e.id === c.entidade_id)
+    return {
+      id: c.id,
+      name: ent?.nome ?? 'Desconhecido',
+      segment: ent?.endereco ?? '',
+      status: c.status === 'activo' ? 'active' : c.status === 'pendente' ? 'pending' : 'inactive',
+      updatedAt: c.data_registro,
+    }
+  })
+}
+
+function loadBiIndicators(): BiIndicatorSummary[] {
+  const indicadores = getDadosEmpresa<IndicadorJson>('bi', 'indicador')
+  const valores = getDadosEmpresa<ValorIndicadorJson>('bi', 'valor_indicador')
+  const metas = getDadosEmpresa<MetaIndicadorJson>('bi', 'meta_indicador')
+
+  return indicadores.slice(0, 4).map(i => {
+    const val = valores.find(v => v.indicador_id === i.id)
+    const meta = metas.find(m => m.indicador_id === i.id)
+    return {
+      id: i.id,
+      label: i.nome,
+      value: val?.valor ?? 0,
+      goal: meta?.valor_meta ?? 0,
+      unit: '',
+    }
+  })
+}
+
+function loadSalesTrend(): SalesTrendPoint[] {
+  const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez']
+  const lancamentos = getDadosEmpresa<LancamentoJson>('financeiro', 'lancamento')
+  const receitas = lancamentos.filter(l => l.tipo === 'receita')
+
+  return meses.slice(0, 6).map((mes, i) => ({
+    month: mes,
+    value: receitas.length > 0 ? Math.floor(receitas.reduce((sum, l) => sum + l.valor, 0) / (i + 1) / 1000000) : 0,
+  }))
+}
+
 /** Camada de serviço do Dashboard: agrega indicadores dos vários módulos. */
 export const dashboardService = {
-  getMetrics: () => delay(metrics),
-  getRecentClients: () => delay(recentClients),
-  getIndicators: () => delay(biIndicators),
-  getSalesTrend: () => delay(salesTrend),
+  getMetrics: () => delay(loadMetrics()),
+  getRecentClients: () => delay(loadRecentClients()),
+  getIndicators: () => delay(loadBiIndicators()),
+  getSalesTrend: () => delay(loadSalesTrend()),
 }

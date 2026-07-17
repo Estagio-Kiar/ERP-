@@ -1,5 +1,7 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { authService, type AuthSession, type AuthCredentials } from '../modules/auth/authService'
+import { setEmpresaActivaByNome } from '../data/dataLoader'
+import { reloadAllServices } from '../data/reloadServices'
 
 interface AuthContextValue {
   user: AuthSession | null
@@ -15,7 +17,11 @@ const STORAGE_KEY = 'kiar-erp-session'
 function readStoredSession(): AuthSession | null {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    return raw ? (JSON.parse(raw) as AuthSession) : null
+    if (!raw) return null
+    const session = JSON.parse(raw) as AuthSession
+    setEmpresaActivaByNome(session.company)
+    reloadAllServices()
+    return session
   } catch {
     return null
   }

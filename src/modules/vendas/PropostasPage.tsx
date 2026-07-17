@@ -6,6 +6,7 @@ import MetricCard from '../../components/ui/MetricCard'
 import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
+import { useTerminologia } from '../../hooks/useTerminologia'
 import { vendasService, vendasMetrics, type Proposta, type PropostaInput } from './vendasService'
 import PropostaFormModal from './PropostaFormModal'
 import { formatCurrency, formatDate } from '../../utils/formatters'
@@ -14,6 +15,7 @@ const STATE_VARIANT: Record<Proposta['estado'], BadgeVariant> = { Fechada: 'acti
 
 /** Propostas comerciais, com estado e controlo de comissões por vendedor. */
 export default function PropostasPage() {
+  const { t } = useTerminologia()
   const { items, create, update, remove } = useEntityCrud<Proposta, PropostaInput>(vendasService.propostas)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Proposta | null>(null)
@@ -28,11 +30,13 @@ export default function PropostasPage() {
   }
   const handleSubmit = (input: PropostaInput) => (editing ? update(editing.id, input) : create(input))
   const handleDelete = (proposta: Proposta) => {
-    if (window.confirm(`Remover a proposta de "${proposta.cliente}"?`)) remove(proposta.id)
+    if (window.confirm(`Remover a ${t('propostas').toLowerCase().replace(/s$/, '')} de "${proposta.cliente}"?`)) remove(proposta.id)
   }
 
+  const propLabel = t('propostas').toLowerCase().replace(/s$/, '')
+
   const columns: DataTableColumn<Proposta>[] = [
-    { key: 'cliente', label: 'Cliente' },
+    { key: 'cliente', label: t('clientes') },
     { key: 'vendedor', label: 'Vendedor' },
     { key: 'valor', label: 'Valor', render: (row) => formatCurrency(row.valor), align: 'right' },
     { key: 'data', label: 'Data', render: (row) => formatDate(row.data) },
@@ -48,13 +52,13 @@ export default function PropostasPage() {
       </div>
       <div className="flex justify-end">
         <Button icon={Plus} onClick={openCreate}>
-          Nova proposta
+          Nova {propLabel}
         </Button>
       </div>
       <DataTable
         columns={columns}
         rows={items}
-        emptyMessage="Sem propostas registadas."
+        emptyMessage={`Sem ${t('propostas').toLowerCase()} registadas.`}
         renderActions={(row) => <RowActions onEdit={() => openEdit(row)} onDelete={() => handleDelete(row)} />}
       />
       <PropostaFormModal open={modalOpen} onClose={() => setModalOpen(false)} onSubmit={handleSubmit} initialValue={editing} />

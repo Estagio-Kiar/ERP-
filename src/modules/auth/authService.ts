@@ -1,4 +1,6 @@
 import { ROLES, type Role } from '../../constants/navigation'
+import { getEmpresas, setEmpresaActivaByNome, getEmpresaActiva } from '../../data/dataLoader'
+import { reloadAllServices } from '../../data/reloadServices'
 
 export interface AuthSession {
   id: string
@@ -11,27 +13,33 @@ export interface AuthSession {
 export interface AuthCredentials {
   email: string
   password: string
-}
-
-const DEMO_USER: AuthSession = {
-  id: 'usr-001',
-  name: 'Goven Leya',
-  email: 'goven.leya@kiar.ao',
-  role: ROLES.ADMINISTRADOR,
-  company: 'KIAR, Lda.',
+  empresa: string
 }
 
 function delay<T>(data: T, ms = 550): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
 }
 
+export function getEmpresasDisponiveis(): string[] {
+  return getEmpresas().map(e => e.sistema.empresa.nome)
+}
+
 /**
  * Serviço de autenticação do módulo Auth.
- * Nesta fase simula um login válido para qualquer credencial preenchida,
- * mantendo a mesma assinatura assíncrona que a futura API JWT + 2FA terá.
+ * Simula login com empresa seleccionada.
  */
 export const authService = {
   login: (credentials: AuthCredentials): Promise<AuthSession> => {
-    return delay({ ...DEMO_USER, email: credentials.email || DEMO_USER.email })
+    setEmpresaActivaByNome(credentials.empresa)
+    reloadAllServices()
+    const empresa = getEmpresaActiva()
+    const nome = credentials.email.split('@')[0].replace('.', ' ').replace(/\b\w/g, c => c.toUpperCase())
+    return delay({
+      id: `usr-${Date.now()}`,
+      name: nome,
+      email: credentials.email,
+      role: ROLES.ADMINISTRADOR,
+      company: empresa.sistema.empresa.nome,
+    })
   },
 }

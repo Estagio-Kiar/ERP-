@@ -1,4 +1,5 @@
 import { createCrudService } from '../../lib/createCrudService'
+import { getDadosEmpresa } from '../../data/dataLoader'
 
 export type PropostaEstado = 'Fechada' | 'Em análise' | 'Perdida'
 export type FaturaStatus = 'paid' | 'pending' | 'overdue'
@@ -38,28 +39,107 @@ export interface VendasMetric {
   value: string
 }
 
-const produtosSeed: Produto[] = [
-  { id: 'prod-001', codigo: 'KR-001', nome: 'Licença KIAR ERP — Essencial', categoria: 'Software', preco: 185000 },
-  { id: 'prod-002', codigo: 'KR-002', nome: 'Licença KIAR ERP — Profissional', categoria: 'Software', preco: 320000 },
-  { id: 'prod-003', codigo: 'KR-003', nome: 'Módulo BI adicional', categoria: 'Add-on', preco: 95000 },
-  { id: 'prod-004', codigo: 'KR-004', nome: 'Implementação e formação', categoria: 'Serviços', preco: 450000 },
-  { id: 'prod-005', codigo: 'KR-005', nome: 'Suporte Premium (mensal)', categoria: 'Serviços', preco: 60000 },
-]
+interface ProdutoJson {
+  id: string
+  empresa_id: string
+  nome: string
+  descricao: string
+  preco_venda: number
+  unidade_medida: string
+  status: string
+}
 
-const propostasSeed: Proposta[] = [
-  { id: 'prop-001', cliente: 'Angotêxtil, Lda.', vendedor: 'Edson Kiala', valor: 1240000, estado: 'Fechada', data: '2026-07-10' },
-  { id: 'prop-002', cliente: 'Grupo Kianda', vendedor: 'Beatriz Sango', valor: 780000, estado: 'Em análise', data: '2026-07-12' },
-  { id: 'prop-003', cliente: 'Refinaria Cabinda SA', vendedor: 'Edson Kiala', valor: 2650000, estado: 'Em análise', data: '2026-07-13' },
-  { id: 'prop-004', cliente: 'Kalunga Tech', vendedor: 'Beatriz Sango', valor: 540000, estado: 'Perdida', data: '2026-07-08' },
-  { id: 'prop-005', cliente: 'Hotel Baía Azul', vendedor: 'Edson Kiala', valor: 970000, estado: 'Fechada', data: '2026-07-05' },
-]
+interface PropostaJson {
+  id: string
+  cliente_id: string
+  data: string
+  valor_total: number
+  status: string
+}
 
-const faturasSeed: Fatura[] = [
-  { id: 'fat-001', numero: 'FT 2026/104', cliente: 'Angotêxtil, Lda.', valor: 1240000, estado: 'paid', data: '2026-07-10' },
-  { id: 'fat-002', numero: 'FT 2026/106', cliente: 'Construtora Talatona', valor: 2100000, estado: 'pending', data: '2026-07-14' },
-  { id: 'fat-003', numero: 'FT 2026/098', cliente: 'Grupo Kianda', valor: 780000, estado: 'overdue', data: '2026-06-28' },
-  { id: 'fat-004', numero: 'FT 2026/110', cliente: 'Nzinga Serviços', valor: 495000, estado: 'pending', data: '2026-07-15' },
-]
+interface ClienteJson {
+  id: string
+  entidade_id: string
+}
+
+interface EntidadeJson {
+  id: string
+  nome: string
+}
+
+interface FaturaJson {
+  id: string
+  pedido_venda_id: string
+  numero: string
+  data_emissao: string
+  valor_total: number
+  status: string
+}
+
+interface PedidoVendaJson {
+  id: string
+  proposta_id: string | null
+}
+
+function mapProduto(p: ProdutoJson): Produto {
+  return {
+    id: p.id,
+    codigo: p.id.toUpperCase(),
+    nome: p.nome,
+    categoria: p.unidade_medida === 'un' ? 'Serviço' : 'Produto',
+    preco: p.preco_venda,
+  }
+}
+
+function mapProposta(p: PropostaJson, clientes: ClienteJson[], entidades: EntidadeJson[]): Proposta {
+  const cliente = clientes.find(c => c.id === p.cliente_id)
+  const entidade = entidades.find(e => e.id === cliente?.entidade_id)
+  const estadoMap: Record<string, PropostaEstado> = { aceite: 'Fechada', enviada: 'Em análise', rascunho: 'Em análise', rejeitada: 'Perdida' }
+  return {
+    id: p.id,
+    cliente: entidade?.nome ?? 'Desconhecido',
+    vendedor: '',
+    valor: p.valor_total,
+    estado: estadoMap[p.status] ?? 'Em análise',
+    data: p.data,
+  }
+}
+
+function mapFatura(f: FaturaJson, pedidos: PedidoVendaJson[], propostas: PropostaJson[], clientes: ClienteJson[], entidades: EntidadeJson[]): Fatura {
+  const pedido = pedidos.find(p => p.id === f.pedido_venda_id)
+  const proposta = propostas.find(p => p.id === pedido?.proposta_id)
+  const cliente = clientes.find(c => c.id === proposta?.cliente_id)
+  const entidade = entidades.find(e => e.id === cliente?.entidade_id)
+  const statusMap: Record<string, FaturaStatus> = { paga: 'paid', pendente: 'pending', atrasada: 'overdue' }
+  return {
+    id: f.id,
+    numero: f.numero,
+    cliente: entidade?.nome ?? 'Desconhecido',
+    valor: f.valor_total,
+    estado: statusMap[f.status] ?? 'pending',
+    data: f.data_emissao,
+  }
+}
+
+function loadProdutos(): Produto[] {
+  return getDadosEmpresa<ProdutoJson>('vendas', 'produto').map(mapProduto)
+}
+
+function loadPropostas(): Proposta[] {
+  const propostas = getDadosEmpresa<PropostaJson>('vendas', 'proposta')
+  const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+  return propostas.map(p => mapProposta(p, clientes, entidades))
+}
+
+function loadFaturas(): Fatura[] {
+  const faturas = getDadosEmpresa<FaturaJson>('vendas', 'fatura')
+  const pedidos = getDadosEmpresa<PedidoVendaJson>('vendas', 'pedido_venda')
+  const propostas = getDadosEmpresa<PropostaJson>('vendas', 'proposta')
+  const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+  return faturas.map(f => mapFatura(f, pedidos, propostas, clientes, entidades))
+}
 
 export const vendasMetrics: VendasMetric[] = [
   { icon: 'ChartLineUp', label: 'Vendas do mês', value: '146' },
@@ -70,7 +150,13 @@ export const vendasMetrics: VendasMetric[] = [
 
 /** Serviço do módulo Vendas. */
 export const vendasService = {
-  produtos: createCrudService<Produto, ProdutoInput>(produtosSeed, (input, id) => ({ id, ...input })),
-  propostas: createCrudService<Proposta, PropostaInput>(propostasSeed, (input, id) => ({ id, ...input })),
-  faturas: createCrudService<Fatura, FaturaInput>(faturasSeed, (input, id) => ({ id, ...input })),
+  produtos: createCrudService<Produto, ProdutoInput>(loadProdutos(), (input, id) => ({ id, ...input })),
+  propostas: createCrudService<Proposta, PropostaInput>(loadPropostas(), (input, id) => ({ id, ...input })),
+  faturas: createCrudService<Fatura, FaturaInput>(loadFaturas(), (input, id) => ({ id, ...input })),
+
+  reload() {
+    this.produtos.reload(loadProdutos())
+    this.propostas.reload(loadPropostas())
+    this.faturas.reload(loadFaturas())
+  },
 }

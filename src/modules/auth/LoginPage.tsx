@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Envelope, Lock, Eye, EyeSlash, Lightning, ShieldCheck } from '@phosphor-icons/react'
+import { Envelope, Lock, Eye, EyeSlash, Lightning, ShieldCheck, Buildings } from '@phosphor-icons/react'
 import { useAuth } from '../../context/AuthContext'
+import { getEmpresasDisponiveis } from '../auth/authService'
 
 interface LocationState {
   from?: { pathname: string }
@@ -10,16 +11,19 @@ interface LocationState {
 
 /**
  * Ecrã de entrada do sistema — Autenticação e Autorização.
- * Login seguro por email/palavra-passe, opção "Manter sessão" e
- * indicação de preparação para 2FA, conforme o relatório de arquitetura.
+ * Login seguro por email/palavra-passe, selector de empresa,
+ * opção "Manter sessão" e indicação de preparação para 2FA.
  */
 export default function LoginPage() {
   const { login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
 
+  const empresas = getEmpresasDisponiveis()
+
   const [email, setEmail] = useState('goven.leya@kiar.ao')
   const [password, setPassword] = useState('')
+  const [empresa, setEmpresa] = useState(empresas[0] ?? '')
   const [showPassword, setShowPassword] = useState(false)
   const [remember, setRemember] = useState(true)
   const [loading, setLoading] = useState(false)
@@ -27,13 +31,13 @@ export default function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!email || !password) {
-      setError('Preencha o email e a palavra-passe para continuar.')
+    if (!email || !password || !empresa) {
+      setError('Preencha o email, palavra-passe e selecione a empresa.')
       return
     }
     setError('')
     setLoading(true)
-    await login({ email, password }, remember)
+    await login({ email, password, empresa }, remember)
     setLoading(false)
     const state = location.state as LocationState | undefined
     navigate(state?.from?.pathname ?? '/', { replace: true })
@@ -80,6 +84,25 @@ export default function LoginPage() {
           <p className="mt-1.5 text-sm text-slate-blue">Introduza as suas credenciais para aceder ao sistema.</p>
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+            <div>
+              <label htmlFor="empresa" className="mb-1.5 block text-sm font-medium text-navy">
+                Empresa
+              </label>
+              <div className="relative">
+                <Buildings size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-blue" />
+                <select
+                  id="empresa"
+                  value={empresa}
+                  onChange={(event) => setEmpresa(event.target.value)}
+                  className="w-full appearance-none rounded-xl border border-navy/10 bg-white py-2.5 pl-10 pr-3 text-sm text-navy focus:border-royal focus:outline-none focus:ring-2 focus:ring-royal/20"
+                >
+                  {empresas.map((nome) => (
+                    <option key={nome} value={nome}>{nome}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
             <div>
               <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-navy">
                 Email

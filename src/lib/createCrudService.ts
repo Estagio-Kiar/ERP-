@@ -15,6 +15,7 @@ export interface CrudService<TEntity extends { id: string }, TInput> {
   create: (input: TInput) => Promise<TEntity>
   update: (id: string, input: TInput) => Promise<TEntity>
   remove: (id: string) => Promise<void>
+  reload: (newSeed: TEntity[]) => void
 }
 
 function delay<T>(data: T, ms = 280): Promise<T> {
@@ -55,6 +56,10 @@ export function createCrudService<TEntity extends { id: string }, TInput>(
     remove: (id) => {
       records = records.filter((record) => record.id !== id)
       return delay(undefined)
+    },
+
+    reload: (newSeed) => {
+      records = [...newSeed]
     },
   }
 }

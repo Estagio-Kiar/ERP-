@@ -1,4 +1,5 @@
 import { createCrudService } from '../../lib/createCrudService'
+import { getDadosEmpresa } from '../../data/dataLoader'
 
 export type ClienteStatus = 'active' | 'pending' | 'inactive'
 export type Sentiment = 'positive' | 'neutral' | 'negative'
@@ -36,39 +37,122 @@ export interface Interacao {
 }
 export type InteracaoInput = Omit<Interacao, 'id'>
 
-const clientesSeed: Cliente[] = [
-  { id: 'cli-001', name: 'Angotêxtil, Lda.', nif: '5417896231', segment: 'Indústria', status: 'active', sentiment: 'positive', owner: 'Beatriz Sango' },
-  { id: 'cli-002', name: 'Grupo Kianda', nif: '5411002378', segment: 'Retalho', status: 'pending', sentiment: 'neutral', owner: 'Edson Kiala' },
-  { id: 'cli-003', name: 'Nzinga Serviços', nif: '5409981245', segment: 'Serviços', status: 'active', sentiment: 'positive', owner: 'Beatriz Sango' },
-  { id: 'cli-004', name: 'Muxima Logística', nif: '5433221190', segment: 'Logística', status: 'active', sentiment: 'neutral', owner: 'Edson Kiala' },
-  { id: 'cli-005', name: 'Kalunga Tech', nif: '5422341987', segment: 'Tecnologia', status: 'pending', sentiment: 'negative', owner: 'Beatriz Sango' },
-  { id: 'cli-006', name: 'Farmácia Kimbo', nif: '5401238877', segment: 'Saúde', status: 'inactive', sentiment: 'neutral', owner: 'Edson Kiala' },
-  { id: 'cli-007', name: 'Construtora Talatona', nif: '5419887744', segment: 'Construção', status: 'active', sentiment: 'positive', owner: 'Beatriz Sango' },
-]
+interface ClienteJson {
+  id: string
+  entidade_id: string
+  data_registro: string
+  status: string
+}
 
-const leadsSeed: Lead[] = [
-  { id: 'lead-001', name: 'Refinaria Cabinda SA', source: 'Website', score: 82, stage: 'Qualificado', owner: 'Edson Kiala' },
-  { id: 'lead-002', name: 'Águas do Kwanza', source: 'Indicação', score: 64, stage: 'Em análise', owner: 'Beatriz Sango' },
-  { id: 'lead-003', name: 'Padaria Bela Vista', source: 'Feira Comercial', score: 41, stage: 'Novo', owner: 'Edson Kiala' },
-  { id: 'lead-004', name: 'Hotel Baía Azul', source: 'LinkedIn', score: 77, stage: 'Qualificado', owner: 'Beatriz Sango' },
-  { id: 'lead-005', name: 'Transportes Cassoma', source: 'Website', score: 55, stage: 'Em análise', owner: 'Edson Kiala' },
-]
+interface EntidadeJson {
+  id: string
+  nome: string
+  nif: string
+  telefone?: string
+  email?: string
+  endereco?: string
+}
 
-const interacoesSeed: Interacao[] = [
-  { id: 'int-001', client: 'Angotêxtil, Lda.', type: 'Chamada', summary: 'Confirmação de renovação de contrato anual.', sentiment: 'positive', date: '2026-07-14' },
-  { id: 'int-002', client: 'Grupo Kianda', type: 'E-mail', summary: 'Pedido de esclarecimento sobre fatura em atraso.', sentiment: 'neutral', date: '2026-07-13' },
-  { id: 'int-003', client: 'Kalunga Tech', type: 'Reunião', summary: 'Reclamação sobre tempo de resposta do suporte técnico.', sentiment: 'negative', date: '2026-07-12' },
-  { id: 'int-004', client: 'Nzinga Serviços', type: 'Chamada', summary: 'Follow-up de proposta comercial enviada.', sentiment: 'positive', date: '2026-07-11' },
-  { id: 'int-005', client: 'Muxima Logística', type: 'E-mail', summary: 'Envio de relatório mensal de desempenho.', sentiment: 'neutral', date: '2026-07-10' },
-]
+interface LeadJson {
+  id: string
+  entidade_id: string
+  pipeline_id: string
+  origem: string
+  status: string
+}
 
-/**
- * Serviço do módulo CRM — centraliza o acesso aos dados de Clientes,
- * Leads e Interações. Os componentes de UI nunca acedem aos dados
- * estáticos diretamente, apenas através deste serviço.
- */
+interface QualificacaoLeadJson {
+  id: string
+  lead_id: string
+  score: number
+  status: string
+}
+
+interface InteracaoJson {
+  id: string
+  entidade_id: string
+  tipo: string
+  descricao: string
+  data_hora: string
+}
+
+function getEntidade(entidades: EntidadeJson[], id: string): EntidadeJson | undefined {
+  return entidades.find(e => e.id === id)
+}
+
+function sentimentFromStatus(status: string): Sentiment {
+  if (status === 'activo' || status === 'aprovado') return 'positive'
+  if (status === 'inactivo' || status === 'rejeitado') return 'negative'
+  return 'neutral'
+}
+
+function mapCliente(c: ClienteJson, entidades: EntidadeJson[]): Cliente {
+  const ent = getEntidade(entidades, c.entidade_id)
+  return {
+    id: c.id,
+    name: ent?.nome ?? 'Desconhecido',
+    nif: ent?.nif ?? '',
+    segment: ent?.endereco ?? '',
+    owner: '',
+    status: c.status === 'activo' ? 'active' : c.status === 'pendente' ? 'pending' : 'inactive',
+    sentiment: sentimentFromStatus(c.status),
+  }
+}
+
+function mapLead(l: LeadJson, entidades: EntidadeJson[], qualificacoes: QualificacaoLeadJson[]): Lead {
+  const ent = getEntidade(entidades, l.entidade_id)
+  const qual = qualificacoes.find(q => q.lead_id === l.id)
+  const stageMap: Record<string, LeadStage> = { novo: 'Novo', qualificado: 'Qualificado', convertido: 'Qualificado', perdido: 'Novo' }
+  return {
+    id: l.id,
+    name: ent?.nome ?? 'Desconhecido',
+    source: l.origem,
+    score: qual?.score ?? 0,
+    stage: stageMap[l.status] ?? 'Novo',
+    owner: '',
+  }
+}
+
+function mapInteracao(i: InteracaoJson, entidades: EntidadeJson[]): Interacao {
+  const ent = getEntidade(entidades, i.entidade_id)
+  const typeMap: Record<string, InteracaoType> = { chamada: 'Chamada', email: 'E-mail', reuniao: 'Reunião' }
+  return {
+    id: i.id,
+    client: ent?.nome ?? 'Desconhecido',
+    type: typeMap[i.tipo] ?? 'Chamada',
+    summary: i.descricao,
+    sentiment: sentimentFromStatus('activo'),
+    date: i.data_hora.split('T')[0],
+  }
+}
+
+function loadClientes(): Cliente[] {
+  const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+  return clientes.map(c => mapCliente(c, entidades))
+}
+
+function loadLeads(): Lead[] {
+  const leads = getDadosEmpresa<LeadJson>('crm', 'lead')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+  const qualificacoes = getDadosEmpresa<QualificacaoLeadJson>('crm', 'qualificacao_lead')
+  return leads.map(l => mapLead(l, entidades, qualificacoes))
+}
+
+function loadInteracoes(): Interacao[] {
+  const interacoes = getDadosEmpresa<InteracaoJson>('crm', 'interacao')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+  return interacoes.map(i => mapInteracao(i, entidades))
+}
+
 export const crmService = {
-  clientes: createCrudService<Cliente, ClienteInput>(clientesSeed, (input, id) => ({ id, ...input })),
-  leads: createCrudService<Lead, LeadInput>(leadsSeed, (input, id) => ({ id, ...input })),
-  interacoes: createCrudService<Interacao, InteracaoInput>(interacoesSeed, (input, id) => ({ id, ...input })),
+  clientes: createCrudService<Cliente, ClienteInput>(loadClientes(), (input, id) => ({ id, ...input })),
+  leads: createCrudService<Lead, LeadInput>(loadLeads(), (input, id) => ({ id, ...input })),
+  interacoes: createCrudService<Interacao, InteracaoInput>(loadInteracoes(), (input, id) => ({ id, ...input })),
+
+  reload() {
+    this.clientes.reload(loadClientes())
+    this.leads.reload(loadLeads())
+    this.interacoes.reload(loadInteracoes())
+  },
 }

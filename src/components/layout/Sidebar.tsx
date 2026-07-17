@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom'
 import { getIcon, ICONS } from '../../constants/icons'
-import { NAV_MODULES, type NavModule } from '../../constants/navigation'
+import { getNavModulesWithTerms, type NavModule } from '../../constants/navigation'
+import { getModulosAtivos, getEmpresaActiva } from '../../data/dataLoader'
 
 interface NavItemProps {
   module: NavModule
@@ -30,11 +31,29 @@ interface SidebarProps {
   onNavigate?: () => void
 }
 
+const MODULO_ID_MAP: Record<string, string> = {
+  dashboard: 'core',
+  configuracoes: 'core',
+  crm: 'crm',
+  rh: 'rh',
+  financeiro: 'financeiro',
+  vendas: 'vendas',
+  bi: 'bi',
+}
+
 /**
- * Menu lateral com acesso direto a todos os módulos do MVP.
- * Usado como coluna fixa em desktop e como conteúdo do drawer em mobile/tablet.
+ * Menu lateral com acesso direto aos módulos activos da empresa.
+ * Filtra automaticamente baseado na configuração da empresa seleccionada.
  */
 export default function Sidebar({ onNavigate }: SidebarProps) {
+  const modulosAtivos = getModulosAtivos()
+  const navModules = getNavModulesWithTerms()
+
+  const visibleModules = navModules.filter((module) => {
+    const moduloKey = MODULO_ID_MAP[module.id] ?? module.id
+    return modulosAtivos.includes(moduloKey)
+  })
+
   return (
     <div className="flex h-full flex-col bg-navy px-3 py-5">
       <div className="mb-6 flex items-center gap-2.5 px-2">
@@ -43,7 +62,7 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
         </span>
         <div className="min-w-0 leading-tight">
           <p className="truncate text-base font-semibold text-white">
-            KIAR ERP
+            {getEmpresaActiva().sistema.empresa.nome}
           </p>
           <p className="truncate text-[11px] text-white/50">
             Gestão Empresarial
@@ -52,12 +71,10 @@ export default function Sidebar({ onNavigate }: SidebarProps) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto scrollbar-none">
-        {NAV_MODULES.map((module) => (
+        {visibleModules.map((module) => (
           <NavItem key={module.id} module={module} onNavigate={onNavigate} />
         ))}
       </nav>
-
-      
     </div>
   );
 }

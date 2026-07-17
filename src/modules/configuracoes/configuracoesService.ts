@@ -1,4 +1,5 @@
 import { createCrudService } from '../../lib/createCrudService'
+import { getEmpresaActiva, getDadosEmpresa, type EmpresaConfig } from '../../data/dataLoader'
 
 export type UtilizadorEstado = 'active' | 'pending' | 'inactive'
 
@@ -33,59 +34,130 @@ export interface Seguranca {
   politicaPassword: string
 }
 
-const utilizadoresSeed: Utilizador[] = [
-  { id: 'usr-001', nome: 'Goven Leya', email: 'goven.leya@kiar.ao', perfil: 'Administrador', modulos: ['CRM', 'RH', 'Financeiro', 'Vendas', 'BI', 'Configurações'], estado: 'active' },
-  { id: 'usr-002', nome: 'Beatriz Sango', email: 'beatriz.sango@kiar.ao', perfil: 'Gestor de CRM / Vendas', modulos: ['CRM', 'Vendas'], estado: 'active' },
-  { id: 'usr-003', nome: 'Iuri Manuel', email: 'iuri.manuel@kiar.ao', perfil: 'Gestor Financeiro', modulos: ['Financeiro', 'BI'], estado: 'active' },
-  { id: 'usr-004', nome: 'Cátia Neto', email: 'catia.neto@kiar.ao', perfil: 'Colaborador', modulos: ['RH'], estado: 'pending' },
-  { id: 'usr-005', nome: 'Ricardo Paulo', email: 'ricardo.paulo@kiar.ao', perfil: 'Colaborador', modulos: ['Vendas'], estado: 'inactive' },
-]
+export const MODULOS_PERMISSAO = getEmpresaActiva()
+  ? Object.values(getEmpresaActiva().configuracao_modulos.modulos).map(m => m.nome)
+  : ['CRM', 'RH', 'Financeiro', 'Vendas', 'BI', 'Configurações']
 
-export const MODULOS_PERMISSAO = ['CRM', 'RH', 'Financeiro', 'Vendas', 'BI', 'Configurações']
-
-const perfisPermissaoSeed: PerfilPermissao[] = [
-  { perfil: 'Administrador', acesso: { CRM: true, RH: true, Financeiro: true, Vendas: true, BI: true, Configurações: true } },
-  { perfil: 'Gestor', acesso: { CRM: true, RH: true, Financeiro: true, Vendas: true, BI: true, Configurações: false } },
-  { perfil: 'Gestor Financeiro', acesso: { CRM: false, RH: false, Financeiro: true, Vendas: false, BI: true, Configurações: false } },
-  { perfil: 'Gestor de CRM / Vendas', acesso: { CRM: true, RH: false, Financeiro: false, Vendas: true, BI: true, Configurações: false } },
-  { perfil: 'Colaborador', acesso: { CRM: false, RH: true, Financeiro: false, Vendas: false, BI: false, Configurações: false } },
-]
-
-let empresa: Empresa = {
-  nome: 'KIAR, Lda.',
-  nif: '5401987632',
-  setor: 'Tecnologia e Serviços',
-  morada: 'Rua Rainha Ginga, Luanda, Angola',
-  telefone: '+244 937 306 305',
-  email: 'comercial@kiar.ao',
-  site: 'www.kiar.ao',
+interface UtilizadorJson {
+  id: string
+  entidade_id: string
+  empresa_id: string
+  perfil_id: string
+  email: string
+  password_hash: string
+  ativo: boolean
+  data_criacao: string
 }
 
-let seguranca: Seguranca = {
-  duploFator: true,
-  expiracaoSessao: '30 minutos',
-  politicaPassword: 'Mínimo 8 caracteres, maiúsculas, números e símbolos',
+interface EntidadeJson {
+  id: string
+  nome: string
+  email: string
 }
+
+interface PerfilJson {
+  id: string
+  nome: string
+}
+
+function mapUtilizador(u: UtilizadorJson, entidades: EntidadeJson[], perfis: PerfilJson[], empresaConfig: EmpresaConfig): Utilizador {
+  const entidade = entidades.find(e => e.id === u.entidade_id)
+  const perfil = perfis.find(p => p.id === u.perfil_id)
+  const modulosAtivos = Object.entries(empresaConfig.configuracao_modulos.modulos)
+    .filter(([, v]) => v.ativo)
+    .map(([k]) => empresaConfig.configuracao_modulos.modulos[k].nome)
+  return {
+    id: u.id,
+    nome: entidade?.nome ?? 'Desconhecido',
+    email: u.email,
+    perfil: perfil?.nome ?? 'Sem perfil',
+    modulos: modulosAtivos,
+    estado: u.ativo ? 'active' : 'inactive',
+  }
+}
+
+function loadUtilizadores(): Utilizador[] {
+  const empresa = getEmpresaActiva()
+  const raw = getDadosEmpresa<UtilizadorJson>('core', 'utilizador')
+  const entidades = getDadosEmpresa<EntidadeJson>('crm', 'entidade')
+  const perfis = getDadosEmpresa<PerfilJson>('core', 'perfil')
+  return raw.map(u => mapUtilizador(u, entidades, perfis, empresa))
+}
+
+function loadPermissoes(): PerfilPermissao[] {
+  const empresa = getEmpresaActiva()
+  const perfis = getDadosEmpresa<PerfilJson>('core', 'perfil')
+  const permissoes = getDadosEmpresa<{ id: string; nome: string; modulo: string; acao: string }>('core', 'permissao')
+  const perfilPermissao = getDadosEmpresa<{ perfil_id: string; permissao_id: string }>('core', 'perfil_permissao')
+
+  return perfis.map(perfil => {
+    const permIds = perfilPermissao
+      .filter(pp => pp.perfil_id === perfil.id)
+      .map(pp => pp.permissao_id)
+    const permissoesDoPerfil = permissoes.filter(p => permIds.includes(p.id))
+
+    const modulos = empresa.configuracao_modulos.modulos
+    const acesso: Record<string, boolean> = {}
+    Object.keys(modulos).forEach(key => {
+      const nomeModulo = modulos[key].nome
+      acesso[nomeModulo] = permissoesDoPerfil.some(p => p.modulo === nomeModulo)
+    })
+
+    return { perfil: perfil.nome, acesso }
+  })
+}
+
+function loadEmpresa(): Empresa {
+  const empresa = getEmpresaActiva()
+  return {
+    nome: empresa.sistema.empresa.nome,
+    nif: empresa.sistema.empresa.nif,
+    setor: empresa.sistema.empresa.setor,
+    morada: empresa.sistema.empresa.morada,
+    telefone: empresa.sistema.empresa.telefone,
+    email: empresa.sistema.empresa.email,
+    site: empresa.sistema.empresa.site,
+  }
+}
+
+function loadSeguranca(): Seguranca {
+  const empresa = getEmpresaActiva()
+  return { ...empresa.sistema.seguranca }
+}
+
+let empresaState = loadEmpresa()
+let segurancaState = loadSeguranca()
 
 function delay<T>(data: T, ms = 280): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
 }
 
+const utilizadoresCrud = createCrudService<Utilizador, UtilizadorInput>(
+  loadUtilizadores(),
+  (input, id) => ({ id, ...input })
+)
+
 /** Serviço do módulo de Configurações / Administração do Sistema. */
 export const configuracoesService = {
-  utilizadores: createCrudService<Utilizador, UtilizadorInput>(utilizadoresSeed, (input, id) => ({ id, ...input })),
+  utilizadores: utilizadoresCrud,
 
-  getPermissoes: () => delay({ perfis: [...perfisPermissaoSeed], modulos: MODULOS_PERMISSAO }),
+  getPermissoes: () => delay({ perfis: loadPermissoes(), modulos: Object.values(getEmpresaActiva().configuracao_modulos.modulos).map(m => m.nome) }),
 
-  getEmpresa: () => delay(empresa),
+  getEmpresa: () => delay(empresaState),
   updateEmpresa: (input: Empresa) => {
-    empresa = { ...input }
-    return delay(empresa)
+    empresaState = { ...input }
+    return delay(empresaState)
   },
 
-  getSeguranca: () => delay(seguranca),
+  getSeguranca: () => delay(segurancaState),
   updateSeguranca: (input: Seguranca) => {
-    seguranca = { ...input }
-    return delay(seguranca)
+    segurancaState = { ...input }
+    return delay(segurancaState)
+  },
+
+  reload() {
+    empresaState = loadEmpresa()
+    segurancaState = loadSeguranca()
+    this.utilizadores.reload(loadUtilizadores())
   },
 }

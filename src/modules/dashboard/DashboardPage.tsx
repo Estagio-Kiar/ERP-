@@ -7,6 +7,7 @@ import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
 import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
 import MiniBarChart from '../../components/ui/MiniBarChart'
 import ProgressStat from '../../components/ui/ProgressStat'
+import { useTerminologia } from '../../hooks/useTerminologia'
 import {
   dashboardService,
   type DashboardMetric,
@@ -20,6 +21,7 @@ const STATUS_VARIANT: Record<RecentClient['status'], BadgeVariant> = { active: '
 const STATUS_LABEL: Record<RecentClient['status'], string> = { active: 'Activo', pending: 'Pendente', inactive: 'Inactivo' }
 
 export default function DashboardPage() {
+  const { t } = useTerminologia()
   const [metrics, setMetrics] = useState<DashboardMetric[]>([])
   const [clients, setClients] = useState<RecentClient[]>([])
   const [indicators, setIndicators] = useState<BiIndicatorSummary[]>([])
@@ -33,7 +35,7 @@ export default function DashboardPage() {
   }, [])
 
   const columns: DataTableColumn<RecentClient>[] = [
-    { key: 'name', label: 'Cliente' },
+    { key: 'name', label: t('clientes') },
     { key: 'segment', label: 'Segmento' },
     { key: 'status', label: 'Estado', render: (row) => <StatusBadge variant={STATUS_VARIANT[row.status]}>{STATUS_LABEL[row.status]}</StatusBadge> },
     { key: 'updatedAt', label: 'Última interação', render: (row) => formatDate(row.updatedAt) },
@@ -52,8 +54,8 @@ export default function DashboardPage() {
       <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-5">
         <Card className="p-4 sm:p-5 lg:col-span-3">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-navy">Clientes recentes</h2>
-            <span className="text-xs text-slate-blue">Módulo CRM</span>
+            <h2 className="text-base font-semibold text-navy">{t('dashboard_clientes_recentes')}</h2>
+            <span className="text-xs text-slate-blue">{t('dashboard_modulo_crm')}</span>
           </div>
           <DataTable columns={columns} rows={clients} />
         </Card>
@@ -67,8 +69,8 @@ export default function DashboardPage() {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, delay: 0.15 }} className="mt-6">
         <Card className="p-4 sm:p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-navy">Indicadores de Business Intelligence</h2>
-            <span className="text-xs text-slate-blue">Metas do trimestre</span>
+            <h2 className="text-base font-semibold text-navy">{t('dashboard_indicadores')}</h2>
+            <span className="text-xs text-slate-blue">{t('dashboard_metas')}</span>
           </div>
           <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
             {indicators.map((indicator) => (

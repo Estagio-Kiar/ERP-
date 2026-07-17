@@ -6,6 +6,7 @@ import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
 import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
+import { useTerminologia } from '../../hooks/useTerminologia'
 import { crmService, type Interacao, type InteracaoInput } from './crmService'
 import InteracaoFormModal from './InteracaoFormModal'
 import { formatDate } from '../../utils/formatters'
@@ -16,6 +17,7 @@ const SENTIMENT_LABEL: Record<Interacao['sentiment'], string> = { positive: 'Pos
 
 /** Histórico de interações com clientes e leads, com registo manual. */
 export default function InteracoesPage() {
+  const { t } = useTerminologia()
   const { items, create, update, remove } = useEntityCrud<Interacao, InteracaoInput>(crmService.interacoes)
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Interacao | null>(null)
@@ -33,14 +35,14 @@ export default function InteracoesPage() {
   const handleSubmit = (input: InteracaoInput) => (editing ? update(editing.id, input) : create(input))
 
   const handleDelete = (interacao: Interacao) => {
-    if (window.confirm('Remover este registo de interação?')) remove(interacao.id)
+    if (window.confirm(`Remover este registo de ${t('interacoes').toLowerCase().replace(/s$/, '')}?`)) remove(interacao.id)
   }
 
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button icon={Plus} onClick={openCreate}>
-          Registar interação
+          Registar {t('interacoes').toLowerCase().replace(/s$/, '')}
         </Button>
       </div>
 
