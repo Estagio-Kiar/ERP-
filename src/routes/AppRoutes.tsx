@@ -4,9 +4,12 @@ import AppLayout from '../components/layout/AppLayout'
 import ModuleShell from '../components/layout/ModuleShell'
 import { getNavModulesWithTerms } from '../constants/navigation'
 import { getModulosAtivos, getTerminologia } from '../data/dataLoader'
+import { useAuth } from '../context/AuthContext'
+import { isAdministrador } from '../lib/permissions'
 
 import LoginPage from '../modules/auth/LoginPage'
 import DashboardPage from '../modules/dashboard/DashboardPage'
+import MeuPerfilPage from '../modules/perfil/MeuPerfilPage'
 
 import ClientesListPage from '../modules/crm/ClientesListPage'
 import LeadsPage from '../modules/crm/LeadsPage'
@@ -74,6 +77,9 @@ function getModuleSubtitle(id: string): string {
  * Apenas módulos activos da empresa seleccionada são renderizados.
  */
 export default function AppRoutes() {
+  const { user } = useAuth()
+  const isAdmin = isAdministrador(user?.role ?? '')
+
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -81,6 +87,7 @@ export default function AppRoutes() {
       <Route element={<PrivateRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="perfil" element={<MeuPerfilPage />} />
 
           {isModuloVisivel('crm') && (
             <Route path="crm" element={<ModuleShell title={getModuleTitle('crm')} subtitle={getModuleSubtitle('crm')} basePath="/crm" tabs={tabsFor('crm')} />}>
@@ -137,10 +144,17 @@ export default function AppRoutes() {
             </Route>
           )}
 
-          {isModuloVisivel('configuracoes') && (
+          {isModuloVisivel('configuracoes') && isAdmin && (
             <Route
               path="configuracoes"
-              element={<ModuleShell title="Configurações" subtitle="Utilizadores, permissões e dados da empresa." basePath="/configuracoes" tabs={tabsFor('configuracoes')} />}
+              element={
+                <ModuleShell
+                  title="Configurações"
+                  subtitle="Utilizadores, permissões e dados da empresa."
+                  basePath="/configuracoes"
+                  tabs={tabsFor('configuracoes')}
+                />
+              }
             >
               <Route index element={<Navigate to="utilizadores" replace />} />
               <Route path="utilizadores" element={<UtilizadoresListPage />} />

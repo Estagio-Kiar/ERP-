@@ -249,7 +249,39 @@
               { "perfil_id": "perf-001", "permissao_id": "perm-015" },
               { "perfil_id": "perf-001", "permissao_id": "perm-016" },
               { "perfil_id": "perf-001", "permissao_id": "perm-017" },
-              { "perfil_id": "perf-001", "permissao_id": "perm-018" }
+              { "perfil_id": "perf-001", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-007" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-015" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-012" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-004" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-015" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-016" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-005", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-005", "permissao_id": "perm-006" }
             ]
           }
         }
@@ -1034,8 +1066,8 @@
             },
             "dados": [
               { "id": "usr-006", "entidade_id": "ent-022", "empresa_id": "emp-002", "perfil_id": "perf-001", "email": "diretor@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
-              { "id": "usr-007", "entidade_id": "ent-023", "empresa_id": "emp-002", "perfil_id": "perf-002", "email": "secretaria@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
-              { "id": "usr-008", "entidade_id": "ent-024", "empresa_id": "emp-002", "perfil_id": "perf-004", "email": "professor1@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-007", "entidade_id": "ent-023", "empresa_id": "emp-002", "perfil_id": "perf-004", "email": "secretaria@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-008", "entidade_id": "ent-024", "empresa_id": "emp-002", "perfil_id": "perf-003", "email": "professor1@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
               { "id": "usr-009", "entidade_id": "ent-025", "empresa_id": "emp-002", "perfil_id": "perf-005", "email": "tesoureiro@escolakianda.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" }
             ]
           },
@@ -1106,7 +1138,30 @@
               { "perfil_id": "perf-001", "permissao_id": "perm-015" },
               { "perfil_id": "perf-001", "permissao_id": "perm-016" },
               { "perfil_id": "perf-001", "permissao_id": "perm-017" },
-              { "perfil_id": "perf-001", "permissao_id": "perm-018" }
+              { "perfil_id": "perf-001", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-007" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-005", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-005", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-005", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-005", "permissao_id": "perm-017" }
             ]
           }
         }
@@ -1815,8 +1870,8 @@
             },
             "dados": [
               { "id": "usr-010", "entidade_id": "ent-029", "empresa_id": "emp-003", "perfil_id": "perf-001", "email": "gerente@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
-              { "id": "usr-011", "entidade_id": "ent-030", "empresa_id": "emp-003", "perfil_id": "perf-002", "email": "recepcionista@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
-              { "id": "usr-012", "entidade_id": "ent-031", "empresa_id": "emp-003", "perfil_id": "perf-003", "email": "barbeiro1@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" }
+              { "id": "usr-011", "entidade_id": "ent-030", "empresa_id": "emp-003", "perfil_id": "perf-003", "email": "recepcionista@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" },
+              { "id": "usr-012", "entidade_id": "ent-031", "empresa_id": "emp-003", "perfil_id": "perf-004", "email": "barbeiro1@barbeariamaster.ao", "password_hash": "$2b$10$hash...", "ativo": true, "data_criacao": "2026-01-15T00:00:00Z" }
             ]
           },
           "perfil": {
@@ -1885,7 +1940,28 @@
               { "perfil_id": "perf-001", "permissao_id": "perm-015" },
               { "perfil_id": "perf-001", "permissao_id": "perm-016" },
               { "perfil_id": "perf-001", "permissao_id": "perm-017" },
-              { "perfil_id": "perf-001", "permissao_id": "perm-018" }
+              { "perfil_id": "perf-001", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-005" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-006" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-007" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-009" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-010" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-011" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-015" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-017" },
+              { "perfil_id": "perf-002", "permissao_id": "perm-018" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-001" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-003" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-013" },
+              { "perfil_id": "perf-003", "permissao_id": "perm-014" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-002" },
+              { "perfil_id": "perf-004", "permissao_id": "perm-014" }
             ]
           }
         }

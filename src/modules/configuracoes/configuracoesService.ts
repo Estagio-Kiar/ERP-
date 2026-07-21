@@ -1,5 +1,6 @@
 import { createCrudService } from '../../lib/createCrudService'
 import { getEmpresaActiva, getDadosEmpresa, type EmpresaConfig } from '../../data/dataLoader'
+import { MODULE_ID_TO_PERMISSAO_CODE } from '../../lib/permissions'
 
 export type UtilizadorEstado = 'active' | 'pending' | 'inactive'
 
@@ -100,7 +101,8 @@ function loadPermissoes(): PerfilPermissao[] {
     const acesso: Record<string, boolean> = {}
     Object.keys(modulos).forEach(key => {
       const nomeModulo = modulos[key].nome
-      acesso[nomeModulo] = permissoesDoPerfil.some(p => p.modulo === nomeModulo)
+      const codigoPermissao = MODULE_ID_TO_PERMISSAO_CODE[key]
+      acesso[nomeModulo] = codigoPermissao ? permissoesDoPerfil.some(p => p.modulo === codigoPermissao) : false
     })
 
     return { perfil: perfil.nome, acesso }

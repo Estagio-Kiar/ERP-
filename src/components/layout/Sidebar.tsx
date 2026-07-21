@@ -2,6 +2,8 @@ import { NavLink, useLocation } from 'react-router-dom'
 import { getIcon, ICONS } from '../../constants/icons'
 import { getNavModulesWithTerms, type NavModule } from '../../constants/navigation'
 import { getModulosAtivos, getEmpresaActiva } from '../../data/dataLoader'
+import { useAuth } from '../../context/AuthContext'
+import { isAdministrador } from '../../lib/permissions'
 
 interface NavItemProps {
   module: NavModule
@@ -43,15 +45,23 @@ const MODULO_ID_MAP: Record<string, string> = {
 
 /**
  * Menu lateral com acesso direto aos módulos activos da empresa.
- * Filtra automaticamente baseado na configuração da empresa seleccionada.
+ * Filtra automaticamente pela configuração da empresa seleccionada e,
+ * dentro dessa configuração, pelos módulos atribuídos ao utilizador
+ * (perfil) que iniciou sessão — 'core' (Dashboard) é sempre visível por
+ * ser obrigatório; Configurações é reservado ao perfil Administrador.
  */
 export default function Sidebar({ onNavigate }: SidebarProps) {
+  const { user } = useAuth()
   const modulosAtivos = getModulosAtivos()
   const navModules = getNavModulesWithTerms()
+  const isAdmin = isAdministrador(user?.role ?? '')
 
   const visibleModules = navModules.filter((module) => {
     const moduloKey = MODULO_ID_MAP[module.id] ?? module.id
-    return modulosAtivos.includes(moduloKey)
+    if (!modulosAtivos.includes(moduloKey)) return false
+    if (module.id === 'configuracoes') return isAdmin
+    if (moduloKey === 'core') return true
+    return user?.modulos?.includes(moduloKey) ?? true
   })
 
   return (

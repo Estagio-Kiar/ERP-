@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { List, Bell, CaretDown, SignOut, User } from '@phosphor-icons/react'
 import { useAuth } from '../../context/AuthContext'
@@ -10,7 +11,13 @@ interface TopbarProps {
 
 export default function Topbar({ onOpenMenu }: TopbarProps) {
   const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const goToPerfil = () => {
+    setMenuOpen(false)
+    navigate('/perfil')
+  }
 
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-navy/5 bg-white/90 px-4 py-3 backdrop-blur sm:px-6">
@@ -70,7 +77,11 @@ export default function Topbar({ onOpenMenu }: TopbarProps) {
                     <p className="text-sm font-medium text-navy">{user?.name}</p>
                     <p className="text-xs text-slate-blue">{user?.role}</p>
                   </div>
-                  <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-ice">
+                  <button
+                    type="button"
+                    onClick={goToPerfil}
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-navy hover:bg-ice"
+                  >
                     <User size={16} /> O meu perfil
                   </button>
                   <button

@@ -8,6 +8,7 @@ interface AuthContextValue {
   isAuthenticated: boolean
   login: (credentials: AuthCredentials, remember?: boolean) => Promise<AuthSession>
   logout: () => void
+  updateUser: (patch: Partial<AuthSession>) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
@@ -19,6 +20,10 @@ function readStoredSession(): AuthSession | null {
     const raw = window.localStorage.getItem(STORAGE_KEY)
     if (!raw) return null
     const session = JSON.parse(raw) as AuthSession
+    if (!Array.isArray(session.modulos)) {
+      window.localStorage.removeItem(STORAGE_KEY)
+      return null
+    }
     setEmpresaActivaByNome(session.company)
     reloadAllServices()
     return session
@@ -49,7 +54,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }
 
-  const value = useMemo<AuthContextValue>(() => ({ user, isAuthenticated: Boolean(user), login, logout }), [user])
+  const updateUser = (patch: Partial<AuthSession>) => {
+    setUser((current) => {
+      if (!current) return current
+      const next = { ...current, ...patch }
+      if (window.localStorage.getItem(STORAGE_KEY)) {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+      }
+      return next
+    })
+  }
+
+  const value = useMemo<AuthContextValue>(
+    () => ({ user, isAuthenticated: Boolean(user), login, logout, updateUser }),
+    [user],
+  )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

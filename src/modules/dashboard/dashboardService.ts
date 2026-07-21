@@ -28,6 +28,17 @@ export interface SalesTrendPoint {
   value: number
 }
 
+export interface StatusBreakdown {
+  label: string
+  value: number
+  color: string
+}
+
+export interface DepartmentHeadcount {
+  department: string
+  value: number
+}
+
 interface ClienteJson {
   id: string
   entidade_id: string
@@ -66,27 +77,89 @@ interface MetaIndicadorJson {
   valor_meta: number
 }
 
+interface LeadJson {
+  status: string
+}
+
+interface PropostaJson {
+  status: string
+}
+
+interface DepartamentoJson {
+  id: string
+  nome: string
+}
+
+/**
+ * Cor por estado, partilhada entre leads (CRM) e propostas (Vendas): âmbar
+ * para o que aguarda ação, azul para o que está em curso, verde para o
+ * sucesso e vermelho para o que falhou — o mesmo vocabulário visual nos
+ * dois módulos.
+ */
+const ESTADO_CORES: Record<string, string> = {
+  novo: '#F59E0B',
+  qualificado: '#3B82F6',
+  convertido: '#10B981',
+  perdido: '#DC2626',
+  rascunho: '#F59E0B',
+  enviada: '#3B82F6',
+  aceite: '#10B981',
+  rejeitada: '#DC2626',
+}
+
+const ESTADO_LABELS: Record<string, string> = {
+  novo: 'Novo',
+  qualificado: 'Qualificado',
+  convertido: 'Convertido',
+  perdido: 'Perdido',
+  rascunho: 'Rascunho',
+  enviada: 'Enviada',
+  aceite: 'Aceite',
+  rejeitada: 'Rejeitada',
+}
+
+function porEstado(itens: { status: string }[], ordem: string[]): StatusBreakdown[] {
+  return ordem
+    .map((estado) => ({
+      label: ESTADO_LABELS[estado] ?? estado,
+      value: itens.filter((item) => item.status === estado).length,
+      color: ESTADO_CORES[estado] ?? '#64748B',
+    }))
+    .filter((item) => item.value > 0)
+}
+
 function delay<T>(data: T, ms = 300): Promise<T> {
   return new Promise((resolve) => setTimeout(() => resolve(data), ms))
 }
 
-function loadMetrics(): DashboardMetric[] {
-  const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
-  const colaboradores = getDadosEmpresa<ColaboradorJson>('rh', 'colaborador')
-  const lancamentos = getDadosEmpresa<LancamentoJson>('financeiro', 'lancamento')
+function loadMetrics(modulos: string[]): DashboardMetric[] {
+  const metrics: DashboardMetric[] = []
 
-  const clientesActivos = clientes.filter(c => c.status === 'activo').length
-  const colaboradoresActivos = colaboradores.filter(c => c.status === 'activo').length
-  const receitaTotal = lancamentos
-    .filter(l => l.tipo === 'receita')
-    .reduce((sum, l) => sum + l.valor, 0)
+  if (modulos.includes('crm')) {
+    const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+    const clientesActivos = clientes.filter(c => c.status === 'activo').length
+    metrics.push({ icon: 'UsersThree', label: 'Clientes ativos', value: String(clientesActivos), trend: 8.4 })
+  }
 
-  return [
-    { icon: 'UsersThree', label: 'Clientes ativos', value: String(clientesActivos), trend: 8.4 },
-    { icon: 'Money', label: 'Receita mensal', value: `${(receitaTotal / 1000000).toFixed(1)}M Kz`, trend: 5.1 },
-    { icon: 'ChartLineUp', label: 'Vendas do mês', value: String(clientesActivos * 2), trend: 12.2 },
-    { icon: 'IdentificationBadge', label: 'Colaboradores', value: String(colaboradoresActivos), trend: 1.7 },
-  ]
+  if (modulos.includes('financeiro')) {
+    const lancamentos = getDadosEmpresa<LancamentoJson>('financeiro', 'lancamento')
+    const receitaTotal = lancamentos.filter(l => l.tipo === 'receita').reduce((sum, l) => sum + l.valor, 0)
+    metrics.push({ icon: 'Money', label: 'Receita mensal', value: `${(receitaTotal / 1000000).toFixed(1)}M Kz`, trend: 5.1 })
+  }
+
+  if (modulos.includes('vendas')) {
+    const clientes = getDadosEmpresa<ClienteJson>('crm', 'cliente')
+    const clientesActivos = clientes.filter(c => c.status === 'activo').length
+    metrics.push({ icon: 'ChartLineUp', label: 'Vendas do mês', value: String(clientesActivos * 2), trend: 12.2 })
+  }
+
+  if (modulos.includes('rh')) {
+    const colaboradores = getDadosEmpresa<ColaboradorJson>('rh', 'colaborador')
+    const colaboradoresActivos = colaboradores.filter(c => c.status === 'activo').length
+    metrics.push({ icon: 'IdentificationBadge', label: 'Colaboradores', value: String(colaboradoresActivos), trend: 1.7 })
+  }
+
+  return metrics
 }
 
 function loadRecentClients(): RecentClient[] {
@@ -103,6 +176,28 @@ function loadRecentClients(): RecentClient[] {
       updatedAt: c.data_registro,
     }
   })
+}
+
+function loadLeadsPorEstado(): StatusBreakdown[] {
+  const leads = getDadosEmpresa<LeadJson>('crm', 'lead')
+  return porEstado(leads, ['novo', 'qualificado', 'convertido', 'perdido'])
+}
+
+function loadPropostasPorEstado(): StatusBreakdown[] {
+  const propostas = getDadosEmpresa<PropostaJson>('vendas', 'proposta')
+  return porEstado(propostas, ['rascunho', 'enviada', 'aceite', 'rejeitada'])
+}
+
+function loadColaboradoresPorDepartamento(): DepartmentHeadcount[] {
+  const colaboradores = getDadosEmpresa<{ departamento_id: string }>('rh', 'colaborador')
+  const departamentos = getDadosEmpresa<DepartamentoJson>('rh', 'departamento')
+
+  return departamentos
+    .map((dep) => ({
+      department: dep.nome,
+      value: colaboradores.filter((c) => c.departamento_id === dep.id).length,
+    }))
+    .filter((item) => item.value > 0)
 }
 
 function loadBiIndicators(): BiIndicatorSummary[] {
@@ -134,10 +229,16 @@ function loadSalesTrend(): SalesTrendPoint[] {
   }))
 }
 
-/** Camada de serviço do Dashboard: agrega indicadores dos vários módulos. */
+/**
+ * Camada de serviço do Dashboard: agrega indicadores dos vários módulos,
+ * apenas para os módulos (`modulos`) a que o utilizador logado tem acesso.
+ */
 export const dashboardService = {
-  getMetrics: () => delay(loadMetrics()),
-  getRecentClients: () => delay(loadRecentClients()),
-  getIndicators: () => delay(loadBiIndicators()),
-  getSalesTrend: () => delay(loadSalesTrend()),
+  getMetrics: (modulos: string[]) => delay(loadMetrics(modulos)),
+  getRecentClients: (modulos: string[]) => delay(modulos.includes('crm') ? loadRecentClients() : []),
+  getLeadsPorEstado: (modulos: string[]) => delay(modulos.includes('crm') ? loadLeadsPorEstado() : []),
+  getIndicators: (modulos: string[]) => delay(modulos.includes('bi') ? loadBiIndicators() : []),
+  getSalesTrend: (modulos: string[]) => delay(modulos.includes('financeiro') ? loadSalesTrend() : []),
+  getPropostasPorEstado: (modulos: string[]) => delay(modulos.includes('vendas') ? loadPropostasPorEstado() : []),
+  getColaboradoresPorDepartamento: (modulos: string[]) => delay(modulos.includes('rh') ? loadColaboradoresPorDepartamento() : []),
 }
