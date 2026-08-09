@@ -39,7 +39,6 @@ function ToggleRow({ icon: Icon, title, description, checked, onChange }: Toggle
 /** Autenticação de dois fatores, sessões e política de palavra-passe. */
 export default function SegurancaPage() {
   const [form, setForm] = useState<Seguranca | null>(null)
-  const [sessaoAutomatica, setSessaoAutomatica] = useState(true)
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -67,9 +66,9 @@ export default function SegurancaPage() {
         <ToggleRow
           icon={Clock}
           title="Expiração automática de sessão"
-          description={`Sessões inativas terminam após ${form.expiracaoSessao}.`}
-          checked={sessaoAutomatica}
-          onChange={setSessaoAutomatica}
+          description={`Sessões inativas terminam após ${form.expiracaoSessao}. Os dados por guardar são preservados e devolvidos como notificação no regresso.`}
+          checked={form.expiracaoSessaoAtiva}
+          onChange={(value) => setForm({ ...form, expiracaoSessaoAtiva: value })}
         />
         <div className="flex items-start gap-3 py-4">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-royal/10 text-royal">

@@ -4,6 +4,7 @@ import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Button from '../../components/ui/Button'
 import { todayIso } from '../../utils/formatters'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
 import type { Fatura, FaturaInput } from './vendasService'
 
 interface FaturaFormModalProps {
@@ -24,6 +25,16 @@ export default function FaturaFormModal({ open, onClose, onSubmit, initialValue 
   useEffect(() => {
     if (open) setForm(initialValue ? { ...initialValue } : { ...EMPTY, data: todayIso() })
   }, [open, initialValue])
+
+  useAutosaveDraft({
+    moduleKey: 'vendas.fatura',
+    label: form.numero.trim() ? `Fatura ${form.numero}` : 'Nova fatura',
+    route: '/vendas/faturacao',
+    entityId: initialValue?.id,
+    value: form,
+    baseline: initialValue ?? EMPTY,
+    enabled: open,
+  })
 
   const handleSubmit = async () => {
     if (!form.numero.trim() || !form.cliente.trim()) return

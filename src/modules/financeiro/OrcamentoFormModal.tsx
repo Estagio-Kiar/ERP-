@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Modal from '../../components/ui/Modal'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
 import type { Orcamento, OrcamentoInput } from './financeiroService'
 
 interface OrcamentoFormModalProps {
@@ -22,6 +23,16 @@ export default function OrcamentoFormModal({ open, onClose, onSubmit, initialVal
   useEffect(() => {
     if (open) setForm(initialValue ? { ...initialValue } : EMPTY)
   }, [open, initialValue])
+
+  useAutosaveDraft({
+    moduleKey: 'financeiro.orcamento',
+    label: form.categoria.trim() || 'Novo orçamento',
+    route: '/financeiro/orcamentos',
+    entityId: initialValue?.id,
+    value: form,
+    baseline: initialValue ?? EMPTY,
+    enabled: open,
+  })
 
   const handleSubmit = async () => {
     if (!form.categoria.trim()) return

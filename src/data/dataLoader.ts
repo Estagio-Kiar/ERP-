@@ -19,6 +19,7 @@ export interface EmpresaConfig {
     seguranca: {
       duploFator: boolean
       expiracaoSessao: string
+      expiracaoSessaoAtiva: boolean
       politicaPassword: string
     }
     terminologia: Record<string, string>

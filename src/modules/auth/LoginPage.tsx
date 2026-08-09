@@ -1,12 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Envelope, Lock, Eye, EyeSlash, Lightning, ShieldCheck, Buildings } from '@phosphor-icons/react'
+import { Envelope, Lock, Eye, EyeSlash, Lightning, ShieldCheck, Buildings, ClockCountdown } from '@phosphor-icons/react'
 import { useAuth } from '../../context/AuthContext'
 import { getEmpresasDisponiveis } from '../auth/authService'
+import { IDLE_LOGOUT_FLAG } from '../auth/idleLogout'
 
 interface LocationState {
   from?: { pathname: string }
+}
+
+function consumeIdleLogoutFlag(): boolean {
+  const flagged = window.sessionStorage.getItem(IDLE_LOGOUT_FLAG) === '1'
+  if (flagged) window.sessionStorage.removeItem(IDLE_LOGOUT_FLAG)
+  return flagged
 }
 
 /**
@@ -20,6 +27,8 @@ export default function LoginPage() {
   const location = useLocation()
 
   const empresas = getEmpresasDisponiveis()
+  const locationState = location.state as LocationState | undefined
+  const [sessionExpired] = useState(consumeIdleLogoutFlag)
 
   const [email, setEmail] = useState('goven.leya@kiar.ao')
   const [password, setPassword] = useState('')
@@ -39,8 +48,7 @@ export default function LoginPage() {
     setLoading(true)
     await login({ email, password, empresa }, remember)
     setLoading(false)
-    const state = location.state as LocationState | undefined
-    navigate(state?.from?.pathname ?? '/', { replace: true })
+    navigate(locationState?.from?.pathname ?? '/', { replace: true })
   }
 
   return (
@@ -82,6 +90,16 @@ export default function LoginPage() {
 
           <h2 className="text-2xl font-semibold text-navy">Entrar na sua conta</h2>
           <p className="mt-1.5 text-sm text-slate-blue">Introduza as suas credenciais para aceder ao sistema.</p>
+
+          {sessionExpired && (
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 px-3.5 py-3 text-xs text-amber-800">
+              <ClockCountdown size={18} className="mt-0.5 shrink-0 text-amber-600" />
+              <span>
+                A sua sessão anterior terminou por inatividade. Os dados que não tinha guardado foram preservados e
+                estão disponíveis como notificações após iniciar sessão novamente.
+              </span>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-7 space-y-4">
             <div>

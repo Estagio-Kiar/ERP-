@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus } from '@phosphor-icons/react'
 import SearchInput from '../../components/ui/SearchInput'
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
 import { useTerminologia } from '../../hooks/useTerminologia'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { rhService, type Colaborador, type ColaboradorInput } from './rhService'
 import ColaboradorFormModal from './ColaboradorFormModal'
 
@@ -20,6 +21,13 @@ export default function ColaboradoresListPage() {
   const [search, setSearch] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Colaborador | null>(null)
+
+  const restoredDraft = useDraftRestore<ColaboradorInput>('rh.colaborador')
+  useEffect(() => {
+    if (!restoredDraft) return
+    setEditing({ id: restoredDraft.entityId ?? '', ...restoredDraft.data } as Colaborador)
+    setModalOpen(true)
+  }, [restoredDraft])
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -35,7 +43,7 @@ export default function ColaboradoresListPage() {
     setEditing(colaborador)
     setModalOpen(true)
   }
-  const handleSubmit = (input: ColaboradorInput) => (editing ? update(editing.id, input) : create(input))
+  const handleSubmit = (input: ColaboradorInput) => (editing?.id ? update(editing.id, input) : create(input))
   const handleDelete = (colaborador: Colaborador) => {
     if (window.confirm(`Remover o ${t('colaboradores').toLowerCase().replace(/s$/, '')} "${colaborador.name}"?`)) remove(colaborador.id)
   }

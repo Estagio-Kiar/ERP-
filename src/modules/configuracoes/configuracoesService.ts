@@ -32,6 +32,7 @@ export interface Empresa {
 export interface Seguranca {
   duploFator: boolean
   expiracaoSessao: string
+  expiracaoSessaoAtiva: boolean
   politicaPassword: string
 }
 

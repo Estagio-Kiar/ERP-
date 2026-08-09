@@ -4,6 +4,7 @@ import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Button from '../../components/ui/Button'
 import { todayIso } from '../../utils/formatters'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
 import type { Proposta, PropostaInput } from './vendasService'
 
 interface PropostaFormModalProps {
@@ -24,6 +25,16 @@ export default function PropostaFormModal({ open, onClose, onSubmit, initialValu
   useEffect(() => {
     if (open) setForm(initialValue ? { ...initialValue } : { ...EMPTY, data: todayIso() })
   }, [open, initialValue])
+
+  useAutosaveDraft({
+    moduleKey: 'vendas.proposta',
+    label: form.cliente.trim() ? `Proposta: ${form.cliente}` : 'Nova proposta comercial',
+    route: '/vendas/propostas',
+    entityId: initialValue?.id,
+    value: form,
+    baseline: initialValue ?? EMPTY,
+    enabled: open,
+  })
 
   const handleSubmit = async () => {
     if (!form.cliente.trim()) return

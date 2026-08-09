@@ -5,6 +5,7 @@ import { X } from '@phosphor-icons/react'
 import Sidebar from './Sidebar'
 import Topbar from './Topbar'
 import PageContainer from './PageContainer'
+import SessionGuard from '../session/SessionGuard'
 
 /**
  * Layout principal da aplicação autenticada.
@@ -16,6 +17,7 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-dvh bg-ice lg:grid lg:grid-cols-[17rem_1fr]">
+      <SessionGuard />
       <aside className="hidden lg:block">
         <div className="sticky top-0 h-dvh">
           <Sidebar />

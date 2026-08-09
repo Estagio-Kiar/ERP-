@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from '@phosphor-icons/react'
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
 import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
 import { useTerminologia } from '../../hooks/useTerminologia'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { vendasService, vendasMetrics, type Proposta, type PropostaInput } from './vendasService'
 import PropostaFormModal from './PropostaFormModal'
 import { formatCurrency, formatDate } from '../../utils/formatters'
@@ -20,6 +21,13 @@ export default function PropostasPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Proposta | null>(null)
 
+  const restoredDraft = useDraftRestore<PropostaInput>('vendas.proposta')
+  useEffect(() => {
+    if (!restoredDraft) return
+    setEditing({ id: restoredDraft.entityId ?? '', ...restoredDraft.data } as Proposta)
+    setModalOpen(true)
+  }, [restoredDraft])
+
   const openCreate = () => {
     setEditing(null)
     setModalOpen(true)
@@ -28,7 +36,7 @@ export default function PropostasPage() {
     setEditing(proposta)
     setModalOpen(true)
   }
-  const handleSubmit = (input: PropostaInput) => (editing ? update(editing.id, input) : create(input))
+  const handleSubmit = (input: PropostaInput) => (editing?.id ? update(editing.id, input) : create(input))
   const handleDelete = (proposta: Proposta) => {
     if (window.confirm(`Remover a ${t('propostas').toLowerCase().replace(/s$/, '')} de "${proposta.cliente}"?`)) remove(proposta.id)
   }

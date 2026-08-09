@@ -15,7 +15,8 @@
       },
       "seguranca": {
         "duploFator": true,
-        "expiracaoSessao": "30 minutos",
+        "expiracaoSessao": "5 minutos",
+        "expiracaoSessaoAtiva": true,
         "politicaPassword": "Mínimo 8 caracteres, maiúsculas, números e símbolos"
       },
       "terminologia": {
@@ -905,7 +906,8 @@
       },
       "seguranca": {
         "duploFator": true,
-        "expiracaoSessao": "30 minutos",
+        "expiracaoSessao": "5 minutos",
+        "expiracaoSessaoAtiva": true,
         "politicaPassword": "Mínimo 8 caracteres, maiúsculas, números e símbolos"
       },
       "terminologia": {
@@ -1709,7 +1711,8 @@
       },
       "seguranca": {
         "duploFator": true,
-        "expiracaoSessao": "30 minutos",
+        "expiracaoSessao": "5 minutos",
+        "expiracaoSessaoAtiva": true,
         "politicaPassword": "Mínimo 8 caracteres, maiúsculas, números e símbolos"
       },
       "terminologia": {

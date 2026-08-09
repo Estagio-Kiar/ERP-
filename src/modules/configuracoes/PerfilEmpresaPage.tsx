@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Buildings } from '@phosphor-icons/react'
 import Card from '../../components/ui/Card'
 import Input from '../../components/ui/Input'
 import Button from '../../components/ui/Button'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { configuracoesService, type Empresa } from './configuracoesService'
 
 const FIELDS: { key: keyof Empresa; label: string }[] = [
@@ -20,16 +22,36 @@ export default function PerfilEmpresaPage() {
   const [empresa, setEmpresa] = useState<Empresa | null>(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const baselineRef = useRef<Empresa | null>(null)
 
   useEffect(() => {
-    configuracoesService.getEmpresa().then(setEmpresa)
+    configuracoesService.getEmpresa().then((data) => {
+      baselineRef.current = data
+      setEmpresa(data)
+    })
   }, [])
+
+  const restoredDraft = useDraftRestore<Empresa>('configuracoes.perfil-empresa')
+  useEffect(() => {
+    if (!restoredDraft || !empresa) return
+    setEmpresa(restoredDraft.data)
+  }, [restoredDraft, empresa])
+
+  useAutosaveDraft({
+    moduleKey: 'configuracoes.perfil-empresa',
+    label: 'Perfil da empresa',
+    route: '/configuracoes/perfil-empresa',
+    value: empresa ?? ({} as Empresa),
+    baseline: baselineRef.current ?? ({} as Empresa),
+    enabled: Boolean(empresa),
+  })
 
   if (!empresa) return null
 
   const handleSave = async () => {
     setSaving(true)
     await configuracoesService.updateEmpresa(empresa)
+    baselineRef.current = empresa
     setSaving(false)
     setSaved(true)
     setTimeout(() => setSaved(false), 2000)

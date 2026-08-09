@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus, Smiley, SmileyMeh, SmileySad } from '@phosphor-icons/react'
 import SearchInput from '../../components/ui/SearchInput'
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
 import { useTerminologia } from '../../hooks/useTerminologia'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { crmService, type Cliente, type ClienteInput, type Sentiment } from './crmService'
 import ClienteFormModal from './ClienteFormModal'
 
@@ -26,6 +27,13 @@ export default function ClientesListPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Cliente | null>(null)
 
+  const restoredDraft = useDraftRestore<ClienteInput>('crm.cliente')
+  useEffect(() => {
+    if (!restoredDraft) return
+    setEditing({ id: restoredDraft.entityId ?? '', ...restoredDraft.data } as Cliente)
+    setModalOpen(true)
+  }, [restoredDraft])
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase()
     if (!term) return items
@@ -42,7 +50,7 @@ export default function ClientesListPage() {
     setModalOpen(true)
   }
 
-  const handleSubmit = (input: ClienteInput) => (editing ? update(editing.id, input) : create(input))
+  const handleSubmit = (input: ClienteInput) => (editing?.id ? update(editing.id, input) : create(input))
 
   const handleDelete = (cliente: Cliente) => {
     if (window.confirm(`Remover o ${t('clientes').toLowerCase()} "${cliente.name}"?`)) {

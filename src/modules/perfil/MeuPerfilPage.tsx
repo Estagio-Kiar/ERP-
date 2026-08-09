@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { IdentificationCard } from '@phosphor-icons/react'
 import PageHeader from '../../components/ui/PageHeader'
 import Card from '../../components/ui/Card'
@@ -8,6 +8,8 @@ import StatusBadge from '../../components/ui/StatusBadge'
 import { useAuth } from '../../context/AuthContext'
 import { getNavModulesWithTerms } from '../../constants/navigation'
 import { initials, formatDate } from '../../utils/formatters'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { perfilService, type MeuPerfil, type MeuPerfilInput } from './perfilService'
 
 /** Página de auto-gestão do utilizador com sessão iniciada: dados pessoais, perfil de acesso e módulos atribuídos. */
@@ -17,15 +19,33 @@ export default function MeuPerfilPage() {
   const [form, setForm] = useState<MeuPerfilInput>({ nome: '', telefone: '', endereco: '' })
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const baselineRef = useRef<MeuPerfilInput>({ nome: '', telefone: '', endereco: '' })
 
   useEffect(() => {
     if (!user) return
     perfilService.getMeuPerfil(user).then((data) => {
+      const baseline = { nome: data.nome, telefone: data.telefone, endereco: data.endereco }
       setPerfil(data)
-      setForm({ nome: data.nome, telefone: data.telefone, endereco: data.endereco })
+      baselineRef.current = baseline
+      setForm(baseline)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id])
+
+  const restoredDraft = useDraftRestore<MeuPerfilInput>('perfil.meu-perfil')
+  useEffect(() => {
+    if (!restoredDraft || !perfil) return
+    setForm(restoredDraft.data)
+  }, [restoredDraft, perfil])
+
+  useAutosaveDraft({
+    moduleKey: 'perfil.meu-perfil',
+    label: 'Meu perfil',
+    route: '/perfil',
+    value: form,
+    baseline: baselineRef.current,
+    enabled: Boolean(perfil),
+  })
 
   if (!perfil) return null
 
@@ -36,6 +56,7 @@ export default function MeuPerfilPage() {
     setSaving(true)
     const updated = await perfilService.updateMeuPerfil(form)
     setPerfil(updated)
+    baselineRef.current = { nome: updated.nome, telefone: updated.telefone, endereco: updated.endereco }
     updateUser({ name: updated.nome })
     setSaving(false)
     setSaved(true)

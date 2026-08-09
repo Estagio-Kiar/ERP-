@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus } from '@phosphor-icons/react'
 import DataTable, { type DataTableColumn } from '../../components/ui/DataTable'
 import StatusBadge, { type BadgeVariant } from '../../components/ui/StatusBadge'
@@ -6,6 +6,7 @@ import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
 import { useTerminologia } from '../../hooks/useTerminologia'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { vendasService, type Fatura, type FaturaInput } from './vendasService'
 import FaturaFormModal from './FaturaFormModal'
 import { formatCurrency, formatDate } from '../../utils/formatters'
@@ -20,6 +21,13 @@ export default function FaturacaoPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Fatura | null>(null)
 
+  const restoredDraft = useDraftRestore<FaturaInput>('vendas.fatura')
+  useEffect(() => {
+    if (!restoredDraft) return
+    setEditing({ id: restoredDraft.entityId ?? '', ...restoredDraft.data } as Fatura)
+    setModalOpen(true)
+  }, [restoredDraft])
+
   const openCreate = () => {
     setEditing(null)
     setModalOpen(true)
@@ -28,7 +36,7 @@ export default function FaturacaoPage() {
     setEditing(fatura)
     setModalOpen(true)
   }
-  const handleSubmit = (input: FaturaInput) => (editing ? update(editing.id, input) : create(input))
+  const handleSubmit = (input: FaturaInput) => (editing?.id ? update(editing.id, input) : create(input))
   const handleDelete = (fatura: Fatura) => {
     if (window.confirm(`Remover a ${t('faturas').toLowerCase().replace(/s$/, '')} "${fatura.numero}"?`)) remove(fatura.id)
   }

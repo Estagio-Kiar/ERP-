@@ -3,6 +3,7 @@ import Modal from '../../components/ui/Modal'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Button from '../../components/ui/Button'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
 import type { Cliente, ClienteInput } from './crmService'
 
 interface ClienteFormModalProps {
@@ -25,6 +26,16 @@ export default function ClienteFormModal({ open, onClose, onSubmit, initialValue
       setForm(initialValue ? { ...initialValue } : EMPTY)
     }
   }, [open, initialValue])
+
+  useAutosaveDraft({
+    moduleKey: 'crm.cliente',
+    label: form.name.trim() || 'Novo cliente',
+    route: '/crm/clientes',
+    entityId: initialValue?.id,
+    value: form,
+    baseline: initialValue ?? EMPTY,
+    enabled: open,
+  })
 
   const handleSubmit = async () => {
     if (!form.name.trim()) return

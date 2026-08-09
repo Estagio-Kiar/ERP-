@@ -3,6 +3,7 @@ import Modal from '../../components/ui/Modal'
 import Input from '../../components/ui/Input'
 import Select from '../../components/ui/Select'
 import Button from '../../components/ui/Button'
+import { useAutosaveDraft } from '../../hooks/useAutosaveDraft'
 import type { Colaborador, ColaboradorInput } from './rhService'
 
 interface ColaboradorFormModalProps {
@@ -23,6 +24,16 @@ export default function ColaboradorFormModal({ open, onClose, onSubmit, initialV
   useEffect(() => {
     if (open) setForm(initialValue ? { ...initialValue } : EMPTY)
   }, [open, initialValue])
+
+  useAutosaveDraft({
+    moduleKey: 'rh.colaborador',
+    label: form.name.trim() || 'Novo colaborador',
+    route: '/rh/colaboradores',
+    entityId: initialValue?.id,
+    value: form,
+    baseline: initialValue ?? EMPTY,
+    enabled: open,
+  })
 
   const handleSubmit = async () => {
     if (!form.name.trim()) return

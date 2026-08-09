@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Wallet, ArrowDown, ArrowUp, Plus } from '@phosphor-icons/react'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import RowActions from '../../components/ui/RowActions'
 import { useEntityCrud } from '../../hooks/useEntityCrud'
+import { useDraftRestore } from '../../hooks/useDraftRestore'
 import { financeiroService, SALDO_CAIXA_BASE, type Orcamento, type OrcamentoInput } from './financeiroService'
 import OrcamentoFormModal from './OrcamentoFormModal'
 import { formatCurrency } from '../../utils/formatters'
@@ -17,6 +18,13 @@ export default function OrcamentosPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState<Orcamento | null>(null)
 
+  const restoredDraft = useDraftRestore<OrcamentoInput>('financeiro.orcamento')
+  useEffect(() => {
+    if (!restoredDraft) return
+    setEditing({ id: restoredDraft.entityId ?? '', ...restoredDraft.data } as Orcamento)
+    setModalOpen(true)
+  }, [restoredDraft])
+
   const totalPagar = contasPagar.reduce((sum, item) => sum + item.valor, 0)
   const totalReceber = contasReceber.reduce((sum, item) => sum + item.valor, 0)
 
@@ -28,7 +36,7 @@ export default function OrcamentosPage() {
     setEditing(orcamento)
     setModalOpen(true)
   }
-  const handleSubmit = (input: OrcamentoInput) => (editing ? update(editing.id, input) : create(input))
+  const handleSubmit = (input: OrcamentoInput) => (editing?.id ? update(editing.id, input) : create(input))
   const handleDelete = (orcamento: Orcamento) => {
     if (window.confirm(`Remover o orçamento "${orcamento.categoria}"?`)) remove(orcamento.id)
   }
